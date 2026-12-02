@@ -1,52 +1,15 @@
-import { httpClient } from '@/core/api/axios.adapter';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { ArrowLeft, Clock, Dumbbell, Layers, Repeat, Stethoscope } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
 import { ActivityIndicator, Image, ScrollView, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-
-interface PrescriptionDetail {
-  id: string;
-  exerciseName: string;
-  description: string;
-  frequency: string;
-  mediaUrl?: string;
-  createdAt: string;
-}
+import { usePrescriptionDetails } from '../hooks/usePrescriptionDetails';
 
 export function PrescriptionsDetailsView() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  
-  // Recibimos el parámetro 'prescriptionId' enviado desde la pantalla anterior
+
   const { prescriptionId } = useLocalSearchParams<{ prescriptionId: string }>();
-
-  const [exercise, setExercise] = useState<PrescriptionDetail | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
-
-  useEffect(() => {
-    async function fetchExerciseDetails() {
-      if (!prescriptionId) return;
-      try {
-        setLoading(true);
-        // Si tu backend soporta una ruta por ID (ej. /prescriptions/:id)
-        // O si traes la lista y filtras, ajusta la ruta según tu controlador de NestJS.
-        const data = await httpClient.get<PrescriptionDetail>(`/prescriptions/${prescriptionId}`);
-        setExercise(data);
-      } catch (error) {
-        console.error('Error al obtener los detalles del ejercicio:', error);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    fetchExerciseDetails();
-  }, [prescriptionId]);
-
-  const handleComplete = () => {
-    console.log('Marcar ejercicio como completado para el id:', prescriptionId);
-    // Aquí puedes implementar la llamada PUT o PATCH a tu backend cuando añadan el estatus
-  };
+  const { exercise, loading, handleComplete } = usePrescriptionDetails(prescriptionId);
 
   if (loading) {
     return (
@@ -110,7 +73,7 @@ export function PrescriptionsDetailsView() {
               <Layers color="#2B7A9E" size={22} />
             </View>
             <Text style={styles.halfLabel}>SERIES</Text>
-            <Text style={styles.halfValue}>03 Series</Text> 
+            <Text style={styles.halfValue}>03 Series</Text>
           </View>
 
           <View style={styles.halfCard}>

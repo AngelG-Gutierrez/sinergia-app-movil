@@ -1,6 +1,3 @@
-
-import { useFocusEffect, useRouter } from 'expo-router';
-import * as SecureStore from 'expo-secure-store';
 import {
   ChevronLeft,
   ChevronRight,
@@ -11,16 +8,10 @@ import {
   Search,
   ShieldUser,
   User,
-  X
+  X,
 } from 'lucide-react-native';
 import {
-  useCallback,
-  useMemo,
-  useState,
-} from 'react';
-import {
   ActivityIndicator,
-  Alert,
   Image,
   Modal,
   ScrollView,
@@ -32,611 +23,57 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-
-type ApiErrorResponse = {
-  message?: string | string[];
-};
-
-type PrescriptionSummary = {
-  id: string;
-  exerciseName: string;
-  createdAt: string;
-};
-
-type PatientWithPrescriptions = {
-  id: string;
-  name: string;
-  exercisesCount: number;
-  prescriptions: PrescriptionSummary[];
-  lastAssignedAt: string | null;
-};
-
-type PatientDetails = {
-  id: string;
-  name: string;
-  email: string;
-  age: string | number;
-  hasMedicalRecord: boolean;
-};
-
-type PatientPrescription = {
-  id: string;
-  exerciseName: string;
-  description: string;
-  frequency: string;
-  duration?: string | null;
-  equipment?: string | null;
-  mediaUrl?: string | null;
-  createdAt: string;
-};
-
-type MedicalRecord = {
-    id: string;
-    patientId: string;
-    diagnosis: string;
-    history: string;
-    evolution: string;
-    createdAt: string;
-    patient?: {
-        id: string;
-        name: string;
-        email: string;
-        birthDate: string;
-    };
-};
-
-type Exercise = {
-  exerciseId: string;
-  name: string;
-  gifUrl: string;
-  targetMuscles: string[];
-  bodyParts: string[];
-  equipments: string[];
-  secondaryMuscles?: string[];
-  instructions?: string[];
-};
-
-const API_EXERCISES = 'https://oss.exercisedb.dev/api/v1';
-const PAGE_SIZE = 8;
-const EXERCISE_API_PAGE_SIZE = 25;
-
-const parseApiResponse = async <T,>(
-  response: Response,
-): Promise<T | ApiErrorResponse> => {
-  const text = await response.text();
-
-  if (!text) return {};
-
-  try {
-    return JSON.parse(text) as T;
-  } catch {
-    return { message: text };
-  }
-};
-
-const getErrorMessage = (message?: string | string[]) => {
-  if (Array.isArray(message)) return message.join('\n');
-  return message || 'Ocurrió un error inesperado.';
-};
-
-const getExerciseArray = (data: any): Exercise[] => {
-  if (Array.isArray(data)) return data;
-  if (Array.isArray(data?.data)) return data.data;
-  if (Array.isArray(data?.exercises)) return data.exercises;
-  return [];
-};
-
-const formatDate = (date?: string | null) => {
-  if (!date) return 'Sin fecha';
-
-  return new Date(date).toLocaleDateString('es-MX', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  });
-};
+import { formatPrescriptionDate } from '../../domain/utils/prescription-date.util';
+import { usePrescriptionsAdmin } from '../hooks/usePrescriptionsAdmin';
 
 export function PrescriptionsAdminView() {
-  const router = useRouter();
   const insets = useSafeAreaInsets();
-
-  const [patients, setPatients] = useState<PatientWithPrescriptions[]>([]);
-  const [exercises, setExercises] = useState<Exercise[]>([]);
-
-  const [isLoadingPatients, setIsLoadingPatients] = useState(true);
-  const [isLoadingExercises, setIsLoadingExercises] = useState(true);
-  const [errorExercises, setErrorExercises] = useState('');
-
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedBodyPart, setSelectedBodyPart] = useState('');
-  const [selectedEquipment, setSelectedEquipment] = useState('');
-  const [currentPage, setCurrentPage] = useState(1);
-
-  const [showAllPatients, setShowAllPatients] = useState(false);
-  const [showFilters, setShowFilters] = useState(false);
-  const [selectedExercise, setSelectedExercise] = useState<Exercise | null>(null);
-
-  const [showMedicalRecord, setShowMedicalRecord] = useState(false);
-  const [selectedMedicalRecord, setSelectedMedicalRecord] =
-      useState<MedicalRecord | null>(null);
-  const [isLoadingMedicalRecord, setIsLoadingMedicalRecord] =
-      useState(false);
-
-  const [selectedPatient, setSelectedPatient] =
-    useState<PatientWithPrescriptions | null>(null);
-
-  const [patientDetails, setPatientDetails] =
-    useState<PatientDetails | null>(null);
-
-  const [patientPrescriptions, setPatientPrescriptions] =
-    useState<PatientPrescription[]>([]);
-
-  const [isLoadingPatientDetails, setIsLoadingPatientDetails] =
-    useState(false);
-
-  const [isAssigning, setIsAssigning] = useState(false);
-
-  const [alertConfig, setAlertConfig] = useState({
-    visible: false,
-    title: '',
-    message: '',
-  });
-
-  const showAlert = (title: string, message: string) => {
-    setAlertConfig({ visible: true, title, message });
-  };
-
-  const hideAlert = () => {
-    setAlertConfig((prev) => ({ ...prev, visible: false }));
-  };
-
-  const getBaseUrl = () => {
-    const baseUrl = process.env.EXPO_PUBLIC_API_URL
-      ?.trim()
-      .replace(/\/+$/, '');
-
-    if (!baseUrl) {
-      throw new Error('No se encontró EXPO_PUBLIC_API_URL.');
-    }
-
-    return baseUrl;
-  };
-
-  // Obtener pacientes con prescripciones
-  const fetchPatients = useCallback(async () => {
-    setIsLoadingPatients(true);
-
-    try {
-      const token = await SecureStore.getItemAsync('access_token');
-
-      if (!token) {
-        throw new Error('No se encontró una sesión activa.');
-      }
-
-      const response = await fetch(
-        `${getBaseUrl()}/prescriptions/admin`,
-        {
-          method: 'GET',
-          headers: {
-            Authorization: `Bearer ${token}`,
-            'Content-Type': 'application/json',
-          },
-        },
-      );
-
-      const result = await parseApiResponse<PatientWithPrescriptions[]>(
-        response,
-      );
-
-      if (!response.ok) {
-        throw new Error(
-          getErrorMessage((result as ApiErrorResponse).message),
-        );
-      }
-
-      setPatients(Array.isArray(result) ? result : []);
-    } catch (error) {
-      console.error('Error cargando pacientes con prescripciones:', error);
-      showAlert(
-        'Error al cargar pacientes',
-        error instanceof Error ? error.message : 'No fue posible obtener los pacientes.',
-      );
-    } finally {
-      setIsLoadingPatients(false);
-    }
-  }, []);
-
-  const fetchPatientDetails = async (patientId: string) => {
-    setIsLoadingPatientDetails(true);
-    setPatientDetails(null);
-    setPatientPrescriptions([]);
-
-    try {
-      const token = await SecureStore.getItemAsync('access_token');
-
-      if (!token) {
-        throw new Error('No se encontró una sesión activa.');
-      }
-
-      const headers = {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      };
-
-      const [patientResponse, prescriptionsResponse] = await Promise.all([
-        fetch(
-          `${getBaseUrl()}/create-medical-records/patient/${encodeURIComponent(patientId)}`,
-          { headers },
-        ),
-        fetch(
-          `${getBaseUrl()}/prescriptions/admin/patients/${encodeURIComponent(patientId)}`,
-          { headers },
-        ),
-      ]);
-
-      const patientResult =
-        await parseApiResponse<PatientDetails>(patientResponse);
-
-      const prescriptionsResult =
-        await parseApiResponse<PatientPrescription[]>(prescriptionsResponse);
-
-      if (!patientResponse.ok) {
-        throw new Error(
-          getErrorMessage((patientResult as ApiErrorResponse).message),
-        );
-      }
-
-      if (!prescriptionsResponse.ok) {
-        throw new Error(
-          getErrorMessage((prescriptionsResult as ApiErrorResponse).message),
-        );
-      }
-
-      setPatientDetails(patientResult as PatientDetails);
-
-      setPatientPrescriptions(
-        Array.isArray(prescriptionsResult)
-          ? prescriptionsResult
-          : [],
-      );
-    } catch (error) {
-      showAlert(
-        'Error al consultar al paciente',
-        error instanceof Error
-          ? error.message
-          : 'No fue posible obtener los detalles del paciente.',
-      );
-    } finally {
-      setIsLoadingPatientDetails(false);
-    }
-  };
-
-  const handleViewMedicalRecord = async () => {
-      if (!patientDetails || !patientDetails.hasMedicalRecord) return;
-
-      setIsLoadingMedicalRecord(true);
-
-      try {
-          const token = await SecureStore.getItemAsync('access_token');
-
-          if (!token) {
-              throw new Error('SESSION_EXPIRED');
-          }
-
-          const response = await fetch(
-              `${getBaseUrl()}/create-medical-records`,
-              {
-                  headers: {
-                      Authorization: `Bearer ${token}`,
-                      'Content-Type': 'application/json',
-                  },
-              },
-          );
-
-          const result = await parseApiResponse<any>(response);
-
-          if (!response.ok) {
-              throw new Error(
-                  getErrorMessage((result as ApiErrorResponse).message),
-              );
-          }
-
-          if (!Array.isArray(result)) {
-              throw new Error('La respuesta de expedientes no tiene el formato esperado.');
-          }
-
-          // Buscar el expediente que pertenece al paciente seleccionado.
-          const record = result.find(
-              (item: MedicalRecord) =>
-                  item.patientId === patientDetails.id,
-          );
-
-          if (!record) {
-              setAlertConfig({
-                visible: true,
-                title: 'Expediente no encontrado',
-                message: 'No se encontró el expediente médico de este paciente.',
-            });
-              return;
-          }
-
-          setSelectedMedicalRecord(record);
-          setShowMedicalRecord(true);
-
-      } catch (error) {
-          console.error('Error consultando expediente médico:', error);
-
-          setAlertConfig({
-              visible: true,
-              title: 'Error',
-              message:
-                  error instanceof Error &&
-                  error.message === 'SESSION_EXPIRED'
-                      ? 'Tu sesión expiró. Inicia sesión nuevamente.'
-                      : error instanceof Error
-                          ? error.message
-                          : 'No fue posible consultar el expediente médico.',
-          });
-
-      } finally {
-          setIsLoadingMedicalRecord(false);
-      }
-  };
-
-  const handleOpenPatient = (patient: PatientWithPrescriptions) => {
-    setShowAllPatients(false);
-    setSelectedPatient(patient);
-    fetchPatientDetails(patient.id);
-  };
-
-  const handleClosePatientDetails = () => {
-    setSelectedPatient(null);
-    setPatientDetails(null);
-    setPatientPrescriptions([]);
-    setShowMedicalRecord(false);
-    setSelectedMedicalRecord(null);
-  };
-
-  // Obtener catálogo de ExerciseDB
-  const fetchExercises = useCallback(async () => {
-    setIsLoadingExercises(true);
-    setErrorExercises('');
-
-    try {
-      let offset = 0;
-      let allExercises: Exercise[] = [];
-      let hasMore = true;
-
-      while (hasMore) {
-        const response = await fetch(
-          `${API_EXERCISES}/exercises?limit=${EXERCISE_API_PAGE_SIZE}&offset=${offset}`,
-        );
-
-        const result = await parseApiResponse<Exercise[]>(response);
-
-        if (!response.ok) {
-          throw new Error(
-            getErrorMessage((result as ApiErrorResponse).message),
-          );
-        }
-
-        const pageExercises = getExerciseArray(result);
-
-        if (pageExercises.length === 0) {
-          hasMore = false;
-          continue;
-        }
-
-        // Evita repetir ejercicios si la API devuelve una página duplicada.
-        const existingIds = new Set(
-          allExercises.map((exercise) => exercise.exerciseId),
-        );
-
-        const newExercises = pageExercises.filter(
-          (exercise) => !existingIds.has(exercise.exerciseId),
-        );
-
-        if (newExercises.length === 0) {
-          hasMore = false;
-          continue;
-        }
-
-        allExercises = [...allExercises, ...newExercises];
-
-        offset += pageExercises.length;
-
-        if (pageExercises.length < EXERCISE_API_PAGE_SIZE) {
-          hasMore = false;
-        }
-      }
-
-      setExercises(allExercises);
-
-      if (allExercises.length === 0) {
-        setErrorExercises('No se encontraron ejercicios en el catálogo.');
-      }
-    } catch (error) {
-      console.error('Error consultando ExerciseDB:', error);
-      setErrorExercises(
-        error instanceof Error
-          ? error.message
-          : 'No fue posible cargar el catálogo de ejercicios.',
-      );
-    } finally {
-      setIsLoadingExercises(false);
-    }
-  }, []);
-
-  useFocusEffect(
-    useCallback(() => {
-      fetchPatients();
-      fetchExercises();
-    }, [fetchPatients, fetchExercises]),
-  );
-
-  // Opciones de filtros obtenidas del catálogo cargado
-  const bodyParts = useMemo(() => {
-    return Array.from(
-      new Set(exercises.flatMap((item) => item.bodyParts || [])),
-    ).sort();
-  }, [exercises]);
-
-  const equipments = useMemo(() => {
-    return Array.from(
-      new Set(exercises.flatMap((item) => item.equipments || [])),
-    ).sort();
-  }, [exercises]);
-
-  // Búsqueda y filtros locales
-  const filteredExercises = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
-
-    return exercises.filter((exercise) => {
-      const matchesName = !query ||
-        exercise.name.toLowerCase().includes(query);
-
-      const matchesBodyPart = !selectedBodyPart ||
-        exercise.bodyParts?.includes(selectedBodyPart);
-
-      const matchesEquipment = !selectedEquipment ||
-        exercise.equipments?.includes(selectedEquipment);
-
-      return matchesName && matchesBodyPart && matchesEquipment;
-    });
-  }, [
-    exercises,
+  const {
+    patients,
+    recentPatients,
+    isLoadingPatients,
+    isLoadingExercises,
+    errorExercises,
     searchQuery,
     selectedBodyPart,
     selectedEquipment,
-  ]);
-
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredExercises.length / PAGE_SIZE),
-  );
-
-  const paginatedExercises = filteredExercises.slice(
-    (currentPage - 1) * PAGE_SIZE,
-    currentPage * PAGE_SIZE,
-  );
-
-  const recentPatients = patients.slice(0, 5);
-
-  const handleSearch = (value: string) => {
-    setSearchQuery(value);
-    setCurrentPage(1);
-  };
-
-  const handleSelectBodyPart = (value: string) => {
-    setSelectedBodyPart(value);
-    setCurrentPage(1);
-  };
-
-  const handleSelectEquipment = (value: string) => {
-    setSelectedEquipment(value);
-    setCurrentPage(1);
-  };
-
-  const handleAssignExercise = () => {
-    if (!selectedExercise) return;
-
-    router.push({
-        pathname: '/(admin)/newPrescription' as never,
-        params: {
-            exercise: JSON.stringify(selectedExercise),
-            newSession: Date.now().toString(),
-        },
-    });
-
-    setSelectedExercise(null);
-  };
-
-  const handleEditPatient = (patient: PatientWithPrescriptions) => {
-    router.push({
-      pathname: '/(admin)/newPrescription' as never,
-      params: {
-        patientId: patient.id,
-        mode: 'edit',
-      },
-    });
-
-    setShowAllPatients(false);
-  };
-
-  const clearFilters = () => {
-    setSelectedBodyPart('');
-    setSelectedEquipment('');
-    setCurrentPage(1);
-  };
-
-  const hasActiveFilters = Boolean(
-    selectedBodyPart || selectedEquipment,
-  );
-
-  const handleDeletePrescription = (prescriptionId: string) => {
-    Alert.alert(
-      'Eliminar ejercicio',
-      '¿Estás seguro de que deseas eliminar este ejercicio de la prescripción del paciente?',
-      [
-        {
-          text: 'Cancelar',
-          style: 'cancel',
-        },
-        {
-          text: 'Eliminar',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              const token = await SecureStore.getItemAsync('access_token');
-
-              if (!token) {
-                throw new Error('No se encontró una sesión activa.');
-              }
-
-              const response = await fetch(
-                `${getBaseUrl()}/prescriptions/${prescriptionId}`,
-                {
-                  method: 'DELETE',
-                  headers: {
-                    Authorization: `Bearer ${token}`,
-                    'Content-Type': 'application/json',
-                  },
-                },
-              );
-
-              const result = await parseApiResponse<{ message?: string }>(
-                response,
-              );
-
-              if (!response.ok) {
-                throw new Error(
-                  getErrorMessage((result as ApiErrorResponse).message),
-                );
-              }
-
-              if (selectedPatient) {
-                await fetchPatientDetails(selectedPatient.id);
-              }
-
-              await fetchPatients();
-
-              showAlert(
-                'Ejercicio eliminado',
-                'La prescripción se eliminó correctamente.',
-              );
-            } catch (error) {
-              showAlert(
-                'No se pudo eliminar',
-                error instanceof Error
-                  ? error.message
-                  : 'Ocurrió un error al eliminar la prescripción.',
-              );
-            }
-          },
-        },
-      ],
-    );
-  };
+    bodyParts,
+    equipments,
+    filteredExercises,
+    paginatedExercises,
+    currentPage,
+    setCurrentPage,
+    totalPages,
+    showAllPatients,
+    setShowAllPatients,
+    showFilters,
+    setShowFilters,
+    selectedExercise,
+    setSelectedExercise,
+    showMedicalRecord,
+    setShowMedicalRecord,
+    selectedMedicalRecord,
+    isLoadingMedicalRecord,
+    selectedPatient,
+    patientDetails,
+    patientPrescriptions,
+    isLoadingPatientDetails,
+    alertConfig,
+    hideAlert,
+    hasActiveFilters,
+    handleSearch,
+    handleSelectBodyPart,
+    handleSelectEquipment,
+    clearFilters,
+    fetchExercises,
+    handleOpenPatient,
+    handleClosePatientDetails,
+    handleViewMedicalRecord,
+    handleAssignExercise,
+    handleOpenNewPrescription,
+    handleEditPrescription,
+    handleDeletePrescription,
+  } = usePrescriptionsAdmin();
 
   return (
     <SafeAreaView style={styles.container} edges={['left', 'right']}>
@@ -735,7 +172,7 @@ export function PrescriptionsAdminView() {
         </View>
       </Modal>
 
-
+      {/* Modal: detalle del paciente */}
       <Modal
         visible={Boolean(selectedPatient)}
         transparent
@@ -850,18 +287,12 @@ export function PrescriptionsAdminView() {
                       <View style={styles.prescriptionActions}>
                         <TouchableOpacity
                           style={styles.editPrescriptionButton}
-                          onPress={() => {
-                            handleClosePatientDetails();
-
-                            router.push({
-                              pathname: '/(admin)/newPrescription' as never,
-                              params: {
-                                patientId: patientDetails.id,
-                                prescriptionId: prescription.id,
-                                mode: 'edit-exercise',
-                              },
-                            });
-                          }}
+                          onPress={() =>
+                            handleEditPrescription(
+                              patientDetails.id,
+                              prescription.id,
+                            )
+                          }
                         >
                           <Text style={styles.editPrescriptionButtonText}>
                             Editar
@@ -1081,152 +512,150 @@ export function PrescriptionsAdminView() {
       </Modal>
 
       <Modal
-          transparent
-          visible={showMedicalRecord}
-          animationType="slide"
-          onRequestClose={() => setShowMedicalRecord(false)}
+        transparent
+        visible={showMedicalRecord}
+        animationType="slide"
+        onRequestClose={() => setShowMedicalRecord(false)}
       >
+        <View
+          style={{
+            flex: 1,
+            backgroundColor: 'rgba(0,0,0,0.5)',
+            justifyContent: 'center',
+            alignItems: 'center',
+            padding: 20,
+          }}
+        >
           <View
-              style={{
-                  flex: 1,
-                  backgroundColor: 'rgba(0,0,0,0.5)',
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  padding: 20,
-              }}
+            style={{
+              backgroundColor: '#FFFFFF',
+              borderRadius: 20,
+              padding: 20,
+              width: '100%',
+              maxHeight: '80%',
+            }}
           >
-              <View
+            {/* Encabezado */}
+            <View
+              style={{
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                marginBottom: 18,
+              }}
+            >
+              <View style={{ flex: 1 }}>
+                <Text
                   style={{
-                      backgroundColor: '#FFFFFF',
-                      borderRadius: 20,
-                      padding: 20,
-                      width: '100%',
-                      maxHeight: '80%',
+                    fontSize: 19,
+                    fontWeight: 'bold',
+                    color: '#111827',
                   }}
-              >
-                  {/* Encabezado */}
-                  <View
-                      style={{
-                          flexDirection: 'row',
-                          justifyContent: 'space-between',
-                          alignItems: 'center',
-                          marginBottom: 18,
-                      }}
-                  >
-                      <View style={{ flex: 1 }}>
-                          <Text
-                              style={{
-                                  fontSize: 19,
-                                  fontWeight: 'bold',
-                                  color: '#111827',
-                              }}
-                          >
-                              Expediente médico
-                          </Text>
+                >
+                  Expediente médico
+                </Text>
 
-                          <Text
-                              style={{
-                                  fontSize: 12,
-                                  color: '#6B7280',
-                                  marginTop: 4,
-                              }}
-                          >
-                              {patientDetails?.name}
-                          </Text>
-                      </View>
-
-                      <TouchableOpacity
-                          onPress={() => setShowMedicalRecord(false)}
-                          style={{ padding: 5 }}
-                      >
-                          <X color="#111827" size={23} />
-                      </TouchableOpacity>
-                  </View>
-
-                  {selectedMedicalRecord && (
-                      <ScrollView showsVerticalScrollIndicator={false}>
-                          <Text
-                              style={{
-                                  fontSize: 12,
-                                  fontWeight: 'bold',
-                                  color: '#2B7A9E',
-                                  marginBottom: 5,
-                              }}
-                          >
-                              DIAGNÓSTICO
-                          </Text>
-
-                          <Text
-                              style={{
-                                  fontSize: 14,
-                                  color: '#374151',
-                                  lineHeight: 21,
-                                  marginBottom: 16,
-                              }}
-                          >
-                              {selectedMedicalRecord.diagnosis || 'Sin información registrada.'}
-                          </Text>
-
-                          <Text
-                              style={{
-                                  fontSize: 12,
-                                  fontWeight: 'bold',
-                                  color: '#2B7A9E',
-                                  marginBottom: 5,
-                              }}
-                          >
-                              ANTECEDENTES
-                          </Text>
-
-                          <Text
-                              style={{
-                                  fontSize: 14,
-                                  color: '#374151',
-                                  lineHeight: 21,
-                                  marginBottom: 16,
-                              }}
-                          >
-                              {selectedMedicalRecord.history || 'Sin información registrada.'}
-                          </Text>
-
-                          <Text
-                              style={{
-                                  fontSize: 12,
-                                  fontWeight: 'bold',
-                                  color: '#2B7A9E',
-                                  marginBottom: 5,
-                              }}
-                          >
-                              EVOLUCIÓN Y OBSERVACIONES
-                          </Text>
-
-                          <Text
-                              style={{
-                                  fontSize: 14,
-                                  color: '#374151',
-                                  lineHeight: 21,
-                                  marginBottom: 16,
-                              }}
-                          >
-                              {selectedMedicalRecord.evolution || 'Sin información registrada.'}
-                          </Text>
-
-                          <Text
-                              style={{
-                                  fontSize: 11,
-                                  color: '#9CA3AF',
-                                  marginTop: 5,
-                              }}
-                          >
-                              Fecha de registro:{' '}
-                              {selectedMedicalRecord.createdAt
-                                  ? new Date(selectedMedicalRecord.createdAt).toLocaleDateString('es-MX')
-                                  : 'No disponible'}
-                          </Text>
-                      </ScrollView>
-                  )}
+                <Text
+                  style={{
+                    fontSize: 12,
+                    color: '#6B7280',
+                    marginTop: 4,
+                  }}
+                >
+                  {patientDetails?.name}
+                </Text>
               </View>
+
+              <TouchableOpacity
+                onPress={() => setShowMedicalRecord(false)}
+                style={{ padding: 5 }}
+              >
+                <X color="#111827" size={23} />
+              </TouchableOpacity>
+            </View>
+
+            {selectedMedicalRecord && (
+              <ScrollView showsVerticalScrollIndicator={false}>
+                <Text
+                  style={{
+                    fontSize: 12,
+                    fontWeight: 'bold',
+                    color: '#2B7A9E',
+                    marginBottom: 5,
+                  }}
+                >
+                  DIAGNÓSTICO
+                </Text>
+
+                <Text
+                  style={{
+                    fontSize: 14,
+                    color: '#374151',
+                    lineHeight: 21,
+                    marginBottom: 16,
+                  }}
+                >
+                  {selectedMedicalRecord.diagnosis || 'Sin información registrada.'}
+                </Text>
+
+                <Text
+                  style={{
+                    fontSize: 12,
+                    fontWeight: 'bold',
+                    color: '#2B7A9E',
+                    marginBottom: 5,
+                  }}
+                >
+                  ANTECEDENTES
+                </Text>
+
+                <Text
+                  style={{
+                    fontSize: 14,
+                    color: '#374151',
+                    lineHeight: 21,
+                    marginBottom: 16,
+                  }}
+                >
+                  {selectedMedicalRecord.history || 'Sin información registrada.'}
+                </Text>
+
+                <Text
+                  style={{
+                    fontSize: 12,
+                    fontWeight: 'bold',
+                    color: '#2B7A9E',
+                    marginBottom: 5,
+                  }}
+                >
+                  EVOLUCIÓN Y OBSERVACIONES
+                </Text>
+
+                <Text
+                  style={{
+                    fontSize: 14,
+                    color: '#374151',
+                    lineHeight: 21,
+                    marginBottom: 16,
+                  }}
+                >
+                  {selectedMedicalRecord.evolution || 'Sin información registrada.'}
+                </Text>
+
+                <Text
+                  style={{
+                    fontSize: 11,
+                    color: '#9CA3AF',
+                    marginTop: 5,
+                  }}
+                >
+                  Fecha de registro:{' '}
+                  {formatPrescriptionDate(selectedMedicalRecord.createdAt)}
+                </Text>
+              </ScrollView>
+            )}
           </View>
+        </View>
       </Modal>
 
       <ScrollView
@@ -1321,16 +750,9 @@ export function PrescriptionsAdminView() {
           <TouchableOpacity
             style={styles.createButton}
             activeOpacity={0.85}
-            onPress={() =>
-              router.push({
-                  pathname: '/(admin)/newPrescription' as never,
-                  params: {
-                      newSession: Date.now().toString(),
-                  },
-              })
-            }
+            onPress={handleOpenNewPrescription}
           >
-            <CirclePlus color="#ffffff" size={20}/>
+            <CirclePlus color="#ffffff" size={20} />
             <Text style={styles.createButtonText}>Crear prescripción</Text>
           </TouchableOpacity>
         </View>
