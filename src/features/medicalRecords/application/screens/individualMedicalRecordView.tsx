@@ -1,7 +1,5 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import * as SecureStore from 'expo-secure-store';
 import { ArrowLeft, ClipboardList, Edit3, Trash2, X } from 'lucide-react-native';
-import { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -16,312 +14,39 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-
-type MedicalRecord = {
-  id: string;
-  patientId: string;
-  diagnosis: string;
-  history: string;
-  evolution: string;
-  createdAt: string;
-  patient: {
-    id: string;
-    name: string;
-    email: string;
-    birthDate: string;
-  };
-};
-
-type ApiErrorResponse = {
-  message?: string | string[];
-};
-
-const getApiErrorMessage = (message?: string | string[]) => {
-  if (Array.isArray(message)) {
-    return message.join('\n');
-  }
-
-  return message || 'Ocurrió un error inesperado.';
-};
-
-const parseApiResponse = async <T,>(
-  response: Response
-): Promise<T | ApiErrorResponse> => {
-  const responseText = await response.text();
-
-  if (!responseText) {
-    return {};
-  }
-
-  try {
-    return JSON.parse(responseText) as T;
-  } catch {
-    return { message: responseText };
-  }
-};
+import {
+  calculateAgeFromBirthDate,
+  formatMedicalRecordDate,
+} from '../../domain/utils/medical-record-date.util';
+import { useIndividualMedicalRecord } from '../hooks/useIndividualMedicalRecord';
 
 export function IndividualMedicalRecordView() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
 
-  const [record, setRecord] = useState<MedicalRecord | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-
-  // Estado del modal de edición.
-  const [isEditModalVisible, setIsEditModalVisible] = useState(false);
-  const [editHistory, setEditHistory] = useState('');
-  const [editDiagnosis, setEditDiagnosis] = useState('');
-  const [editEvolution, setEditEvolution] = useState('');
-  const [isSaving, setIsSaving] = useState(false);
-
-  // Estado de confirmación y eliminación.
-  const [isDeleteModalVisible, setIsDeleteModalVisible] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
-
-  // Modal reutilizable para mensajes de éxito o error.
-  const [feedbackModal, setFeedbackModal] = useState({
-    visible: false,
-    title: '',
-    message: '',
-  });
-
-  const showFeedback = (title: string, message: string) => {
-    setFeedbackModal({ visible: true, title, message });
-  };
-
-  const hideFeedback = () => {
-    setFeedbackModal((previous) => ({ ...previous, visible: false }));
-  };
-
-  const fetchRecordDetails = useCallback(async () => {
-    try {
-      const token = await SecureStore.getItemAsync('access_token');
-
-      if (!token) {
-        throw new Error('No se encontró una sesión activa.');
-      }
-
-      const baseUrl = process.env.EXPO_PUBLIC_API_URL
-        ?.trim()
-        .replace(/\/+$/, '');
-
-      if (!baseUrl) {
-        throw new Error('No se encontró EXPO_PUBLIC_API_URL.');
-      }
-
-      if (!id) {
-        throw new Error('No se recibió el ID del expediente.');
-      }
-
-      const response = await fetch(
-        `${baseUrl}/create-medical-records/${encodeURIComponent(id)}`,
-        {
-          method: 'GET',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error(
-          `No se pudo obtener el expediente. Código: ${response.status}`
-        );
-      }
-
-      const data: MedicalRecord = await response.json();
-      setRecord(data);
-    } catch (error) {
-      console.error('Error al cargar detalle del expediente:', error);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [id]);
-
-  useEffect(() => {
-    fetchRecordDetails();
-  }, [fetchRecordDetails]);
-
-  // Abre el modal y carga los valores actuales del expediente.
-  const handleEdit = () => {
-    if (!record) return;
-
-    setEditHistory(record.history || '');
-    setEditDiagnosis(record.diagnosis || '');
-    setEditEvolution(record.evolution || '');
-    setIsEditModalVisible(true);
-  };
-
-  const handleCancelEdit = () => {
-    if (isSaving) return;
-    setIsEditModalVisible(false);
-  };
-
-  // Guarda únicamente los campos clínicos; el paciente asociado no se modifica.
-  const handleSaveEdit = async () => {
-    if (!editHistory.trim() || !editDiagnosis.trim() || !editEvolution.trim()) {
-      showFeedback(
-        'Campos incompletos',
-        'Por favor completa Antecedentes, Diagnóstico previo y Observaciones.'
-      );
-      return;
-    }
-
-    setIsSaving(true);
-
-    try {
-      const token = await SecureStore.getItemAsync('access_token');
-
-      if (!token) {
-        throw new Error('No se encontró una sesión activa. Inicia sesión nuevamente.');
-      }
-
-      const baseUrl = process.env.EXPO_PUBLIC_API_URL
-        ?.trim()
-        .replace(/\/+$/, '');
-
-      if (!baseUrl) {
-        throw new Error('No se encontró EXPO_PUBLIC_API_URL.');
-      }
-
-      const response = await fetch(
-        `${baseUrl}/create-medical-records/${encodeURIComponent(id)}`,
-        {
-          method: 'PATCH',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            history: editHistory.trim(),
-            diagnosis: editDiagnosis.trim(),
-            evolution: editEvolution.trim(),
-          }),
-        }
-      );
-
-      const responseData = await parseApiResponse<MedicalRecord>(response);
-
-      if (!response.ok) {
-        const errorData = responseData as ApiErrorResponse;
-        throw new Error(
-          getApiErrorMessage(errorData.message) ||
-            `No se pudieron guardar los cambios. Código: ${response.status}`
-        );
-      }
-
-      const updatedRecord = responseData as MedicalRecord;
-
-      // Actualiza la vista con la respuesta del backend.
-      setRecord((currentRecord) => {
-        if (!currentRecord) return updatedRecord;
-
-        return {
-          ...currentRecord,
-          ...updatedRecord,
-          patient: updatedRecord.patient || currentRecord.patient,
-        };
-      });
-
-      setIsEditModalVisible(false);
-      showFeedback(
-        'Cambios guardados',
-        'La información del expediente médico se actualizó correctamente.'
-      );
-    } catch (error) {
-      console.error('Error al actualizar expediente:', error);
-      showFeedback(
-        'No se pudieron guardar los cambios',
-        error instanceof Error
-          ? error.message
-          : 'Ocurrió un error inesperado. Inténtalo nuevamente.'
-      );
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  const handleDelete = () => {
-    setIsDeleteModalVisible(true);
-  };
-
-  const handleConfirmDelete = async () => {
-    setIsDeleting(true);
-
-    try {
-      const token = await SecureStore.getItemAsync('access_token');
-
-      if (!token) {
-        throw new Error('No se encontró una sesión activa. Inicia sesión nuevamente.');
-      }
-
-      const baseUrl = process.env.EXPO_PUBLIC_API_URL
-        ?.trim()
-        .replace(/\/+$/, '');
-
-      if (!baseUrl) {
-        throw new Error('No se encontró EXPO_PUBLIC_API_URL.');
-      }
-
-      const response = await fetch(
-        `${baseUrl}/create-medical-records/${encodeURIComponent(id)}`,
-        {
-          method: 'DELETE',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      const responseData = await parseApiResponse<unknown>(response);
-
-      if (!response.ok) {
-        const errorData = responseData as ApiErrorResponse;
-        throw new Error(
-          getApiErrorMessage(errorData.message) ||
-            `No se pudo eliminar el expediente. Código: ${response.status}`
-        );
-      }
-
-      setIsDeleteModalVisible(false);
-      router.replace('/(admin)/medicalRecords');
-    } catch (error) {
-      console.error('Error al eliminar expediente:', error);
-      setIsDeleteModalVisible(false);
-      showFeedback(
-        'No se pudo eliminar',
-        error instanceof Error
-          ? error.message
-          : 'Ocurrió un error inesperado. Inténtalo nuevamente.'
-      );
-    } finally {
-      setIsDeleting(false);
-    }
-  };
-
-  // Cálculo de la edad a partir de la fecha de nacimiento.
-  const calculateAge = (birthDate: string) => {
-    if (!birthDate) return 'Edad no disponible';
-
-    const birth = new Date(birthDate);
-    const today = new Date();
-
-    let age = today.getFullYear() - birth.getFullYear();
-
-    const birthdayPending =
-      today.getMonth() < birth.getMonth() ||
-      (today.getMonth() === birth.getMonth() &&
-        today.getDate() < birth.getDate());
-
-    if (birthdayPending) {
-      age--;
-    }
-
-    return `${age} años`;
-  };
+  const {
+    record,
+    isLoading,
+    isEditModalVisible,
+    editHistory,
+    setEditHistory,
+    editDiagnosis,
+    setEditDiagnosis,
+    editEvolution,
+    setEditEvolution,
+    isSaving,
+    isDeleteModalVisible,
+    setIsDeleteModalVisible,
+    isDeleting,
+    feedbackModal,
+    hideFeedback,
+    handleEdit,
+    handleCancelEdit,
+    handleSaveEdit,
+    handleDelete,
+    handleConfirmDelete,
+  } = useIndividualMedicalRecord(id);
 
   if (isLoading) {
     return (
@@ -395,8 +120,7 @@ export function IndividualMedicalRecordView() {
             <View style={styles.headerTitleContainer}>
               <Text style={styles.headerTitle}>Expediente Médico</Text>
               <Text style={styles.headerSubtitle}>
-                Creado el:{' '}
-                {new Date(record.createdAt).toLocaleDateString('es-ES')}
+                Creado el: {formatMedicalRecordDate(record.createdAt)}
               </Text>
             </View>
           </View>
@@ -433,7 +157,7 @@ export function IndividualMedicalRecordView() {
                 {record.patient?.name || 'Sin nombre'}
               </Text>
               <Text style={styles.patientAge}>
-                {calculateAge(record.patient?.birthDate)}
+                {calculateAgeFromBirthDate(record.patient?.birthDate)}
               </Text>
               <Text style={styles.patientEmail}>
                 {record.patient?.email || 'Sin correo'}
