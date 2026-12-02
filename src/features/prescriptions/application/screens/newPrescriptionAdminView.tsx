@@ -1,99 +1,8 @@
-
-import {
-  Stack,
-  useLocalSearchParams,
-  useRouter
-} from 'expo-router';
-import * as SecureStore from 'expo-secure-store';
-import {
-  ArrowLeft,
-  Calendar,
-  Check,
-  ClipboardList,
-  Dumbbell,
-  Plus,
-  Search,
-  Trash2,
-  User,
-  X,
-} from 'lucide-react-native';
-import { useEffect, useMemo, useState } from 'react';
-import {
-  ActivityIndicator,
-  Image,
-  Modal,
-  ScrollView,
-  StatusBar,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { ArrowLeft, Calendar, Check, ClipboardList, Dumbbell, Plus, Search, Trash2, User, X } from 'lucide-react-native';
+import { ActivityIndicator, Image, Modal, ScrollView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-
-type ApiErrorResponse = {
-  message?: string | string[];
-  statusCode?: number;
-};
-
-type PatientResponse = {
-  id: string;
-  name: string;
-  email: string;
-  age: string | number;
-  hasMedicalRecord: boolean;
-};
-
-type Exercise = {
-  exerciseId: string;
-  name: string;
-  gifUrl: string;
-  targetMuscles: string[];
-  bodyParts: string[];
-  equipments: string[];
-  secondaryMuscles?: string[];
-  instructions?: string[];
-};
-
-type SelectedExercise = {
-  key: string;
-  exerciseId: string;
-  exerciseName: string;
-  description: string;
-  mediaUrl: string;
-  frequency: string;
-  duration: string;
-  equipment: string;
-};
-
-const API_EXERCISES = 'https://oss.exercisedb.dev/api/v1';
-
-const parseApiResponse = async <T,>(
-  response: Response,
-): Promise<T | ApiErrorResponse> => {
-  const responseText = await response.text();
-
-  if (!responseText) return {};
-
-  try {
-    return JSON.parse(responseText) as T;
-  } catch {
-    return { message: responseText };
-  }
-};
-
-const getApiErrorMessage = (message?: string | string[]) => {
-  if (Array.isArray(message)) return message.join('\n');
-  return message || 'Ocurrió un error inesperado.';
-};
-
-const getExerciseArray = (data: any): Exercise[] => {
-  if (Array.isArray(data)) return data;
-  if (Array.isArray(data?.data)) return data.data;
-  if (Array.isArray(data?.exercises)) return data.exercises;
-  return [];
-};
+import { useNewPrescriptionAdmin } from '../hooks/useNewPrescriptionAdmin';
 
 export function NewPrescriptionAdminView() {
   const router = useRouter();
@@ -105,615 +14,45 @@ export function NewPrescriptionAdminView() {
     mode?: string;
     prescriptionId?: string;
   }>();
-  const isEditingPrescription = params.mode === 'edit-exercise';
 
-  const [patientId, setPatientId] = useState('');
-  const [patient, setPatient] = useState<PatientResponse | null>(null);
-  const [isPatientValidated, setIsPatientValidated] = useState(false);
-
-  const [selectedExercises, setSelectedExercises] = useState<SelectedExercise[]>([]);
-  const [catalog, setCatalog] = useState<Exercise[]>([]);
-  const [catalogLoading, setCatalogLoading] = useState(false);
-  const [catalogError, setCatalogError] = useState('');
-  const [catalogSearch, setCatalogSearch] = useState('');
-  const [showCatalog, setShowCatalog] = useState(false);
-
-  const [isLoading, setIsLoading] = useState(false);
-  const [loadingMessage, setLoadingMessage] = useState('Procesando solicitud...');
-
-  const [showRecord, setShowRecord] = useState(false);
-  const [medicalRecord, setMedicalRecord] = useState<any>(null);
-  const [recordLoading, setRecordLoading] = useState(false);
-
-  const [alertConfig, setAlertConfig] = useState({
-    visible: false,
-    title: '',
-    message: '',
-    onConfirm: () => {},
+  const {
+    isEditingPrescription,
+    patientId,
+    patient,
+    isPatientValidated,
+    selectedExercises,
+    catalogLoading,
+    catalogError,
+    catalogSearch,
+    setCatalogSearch,
+    showCatalog,
+    setShowCatalog,
+    isLoading,
+    loadingMessage,
+    showRecord,
+    setShowRecord,
+    medicalRecord,
+    recordLoading,
+    alertConfig,
+    hideAlert,
+    handlePatientIdChange,
+    handleValidatePatient,
+    handleViewMedicalRecord,
+    fetchCatalog,
+    openCatalog,
+    filteredCatalog,
+    addExercise,
+    updateExerciseField,
+    removeExercise,
+    handleCreatePrescriptions,
+  } = useNewPrescriptionAdmin({
+    exerciseParam: params.exercise,
+    newSession: params.newSession,
+    patientIdParam: params.patientId,
+    mode: params.mode,
+    prescriptionId: params.prescriptionId,
+    onClearExerciseParam: () => router.setParams({ exercise: undefined }),
   });
-
-  const resetForm = () => {
-    setPatientId('');
-    setPatient(null);
-    setIsPatientValidated(false);
-
-    setSelectedExercises([]);
-
-    setShowRecord(false);
-    setMedicalRecord(null);
-    setRecordLoading(false);
-
-    setShowCatalog(false);
-    setCatalogSearch('');
-
-    setAlertConfig({
-        visible: false,
-        title: '',
-        message: '',
-        onConfirm: () => {},
-    });
-  };
-
-  // Limpiar el formulario cada vez que se inicia una nueva prescripción.
-  useEffect(() => {
-      if (!params.newSession) return;
-
-      resetForm();
-  }, [params.newSession]);
-
-  const showAlert = (
-    title: string,
-    message: string,
-    onConfirm: () => void = () => {},
-  ) => {
-    setAlertConfig({ visible: true, title, message, onConfirm });
-  };
-
-  const hideAlert = () => {
-    const callback = alertConfig.onConfirm;
-    setAlertConfig((prev) => ({ ...prev, visible: false }));
-    callback();
-  };
-
-  const getBaseUrl = () => {
-    const baseUrl = process.env.EXPO_PUBLIC_API_URL?.trim().replace(/\/+$/, '');
-    if (!baseUrl) throw new Error('API_URL_NOT_CONFIGURED');
-    return baseUrl;
-  };
-
-  const getToken = async () => {
-    const token = await SecureStore.getItemAsync('access_token');
-    if (!token) throw new Error('SESSION_EXPIRED');
-    return token;
-  };
-
-  // Cargar los datos de una prescripción cuando se abre el formulario en modo edición.
-  useEffect(() => {
-    if (!isEditingPrescription || !params.prescriptionId) return;
-
-    const loadPrescriptionForEdit = async () => {
-      setIsLoading(true);
-      setLoadingMessage('Cargando prescripción...');
-
-      try {
-        const token = await getToken();
-        const baseUrl = getBaseUrl();
-
-        // Obtener la prescripción individual.
-        const response = await fetch(
-          `${baseUrl}/prescriptions/${encodeURIComponent(params.prescriptionId!)}`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          },
-        );
-
-        const result = await parseApiResponse<any>(response);
-
-        if (!response.ok) {
-          throw new Error(
-            getApiErrorMessage((result as ApiErrorResponse).message),
-          );
-        }
-
-        const prescription = result as any;
-        const currentPatientId = prescription.patientId || params.patientId;
-
-        if (!currentPatientId) {
-          throw new Error('No se pudo identificar al paciente de esta prescripción.');
-        }
-
-        // Obtener los datos completos del paciente para mostrar nombre y edad.
-        const patientResponse = await fetch(
-          `${baseUrl}/create-medical-records/patient/${encodeURIComponent(currentPatientId)}`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          },
-        );
-
-        const patientResult = await parseApiResponse<PatientResponse>(
-          patientResponse,
-        );
-
-        if (!patientResponse.ok) {
-          throw new Error(
-            getApiErrorMessage(
-              (patientResult as ApiErrorResponse).message,
-            ),
-          );
-        }
-
-        setPatientId(currentPatientId);
-        setPatient(patientResult as PatientResponse);
-        setIsPatientValidated(true);
-
-        // Precargar los campos del ejercicio seleccionado.
-        setSelectedExercises([
-          {
-            key: prescription.id,
-            exerciseId: prescription.id,
-            exerciseName: prescription.exerciseName || '',
-            description: prescription.description || '',
-            mediaUrl: prescription.mediaUrl || '',
-            frequency: prescription.frequency || '',
-            duration: prescription.duration || '',
-            equipment: prescription.equipment || '',
-          },
-        ]);
-      } catch (error) {
-        console.error('Error cargando prescripción para editar:', error);
-
-        showAlert(
-          'No fue posible cargar la prescripción',
-          error instanceof Error
-            ? error.message
-            : 'Ocurrió un error al recuperar los datos.',
-        );
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    loadPrescriptionForEdit();
-  }, [isEditingPrescription, params.prescriptionId]);
-
-  const handlePatientIdChange = (value: string) => {
-    setPatientId(value);
-    setPatient(null);
-    setIsPatientValidated(false);
-    setMedicalRecord(null);
-    setShowRecord(false);
-  };
-
-  // Validar paciente mediante el endpoint existente de expedientes.
-  const handleValidatePatient = async () => {
-    if (!patientId.trim()) {
-      showAlert('Campo vacío', 'Ingresa el ID del paciente.');
-      return;
-    }
-
-    setIsLoading(true);
-    setLoadingMessage('Validando información del paciente...');
-
-    try {
-      const token = await getToken();
-
-      const response = await fetch(
-        `${getBaseUrl()}/create-medical-records/patient/${encodeURIComponent(patientId.trim())}`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            'Content-Type': 'application/json',
-          },
-        },
-      );
-
-      const result = await parseApiResponse<PatientResponse>(response);
-
-      if (!response.ok) {
-        showAlert(
-          response.status === 404 ? 'Paciente no encontrado' : 'No fue posible validar',
-          getApiErrorMessage((result as ApiErrorResponse).message),
-        );
-        return;
-      }
-
-      const patientData = result as PatientResponse;
-
-      setPatient(patientData);
-      setIsPatientValidated(true);
-
-      showAlert(
-        'Paciente encontrado',
-        patientData.hasMedicalRecord
-          ? 'Sus datos se cargaron correctamente. Ya cuenta con expediente médico.'
-          : 'El paciente no cuenta con expediente médico. No podrá recibir prescripciones hasta que se registre uno.',
-      );
-
-    } catch (error) {
-      console.error('Error validando paciente:', error);
-
-      showAlert(
-        'Error de conexión',
-        error instanceof Error && error.message === 'SESSION_EXPIRED'
-          ? 'Tu sesión expiró. Inicia sesión nuevamente.'
-          : error instanceof Error && error.message === 'API_URL_NOT_CONFIGURED'
-            ? 'No se encontró EXPO_PUBLIC_API_URL.'
-            : 'No fue posible comunicarse con el servidor.',
-      );
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  // Consultar el expediente del paciente.
-  const handleViewMedicalRecord = async () => {
-    if (!patient || !patient.hasMedicalRecord) return;
-
-    setRecordLoading(true);
-
-    try {
-      const token = await getToken();
-
-      const response = await fetch(
-        `${getBaseUrl()}/create-medical-records/patient/${encodeURIComponent(patient.id)}`,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        },
-      );
-
-      const result = await parseApiResponse<any>(response);
-
-      if (!response.ok) {
-        showAlert(
-          'Error',
-          getApiErrorMessage((result as ApiErrorResponse).message),
-        );
-        return;
-      }
-
-      // Este endpoint devuelve los datos del paciente y el indicador
-      // de expediente. Para obtener el contenido clínico se consulta
-      // posteriormente el endpoint individual del expediente.
-      const tokenAgain = await getToken();
-      const recordsResponse = await fetch(
-        `${getBaseUrl()}/create-medical-records`,
-        {
-          headers: { Authorization: `Bearer ${tokenAgain}` },
-        },
-      );
-
-      const recordsResult = await parseApiResponse<any[]>(recordsResponse);
-
-      if (!recordsResponse.ok || !Array.isArray(recordsResult)) {
-        showAlert('Error', 'No fue posible consultar el expediente médico.');
-        return;
-      }
-
-      const record = recordsResult.find(
-        (item: any) => item.patientId === patient.id,
-      );
-
-      if (!record) {
-        showAlert('Expediente no encontrado', 'No se encontró el expediente de este paciente.');
-        return;
-      }
-
-      setMedicalRecord(record);
-      setShowRecord(true);
-
-    } catch (error) {
-      console.error('Error consultando expediente:', error);
-      showAlert('Error', 'No fue posible consultar el expediente médico.');
-    } finally {
-      setRecordLoading(false);
-    }
-  };
-
-  // Cargar catálogo para el modal de selección.
-  const fetchCatalog = async () => {
-      setCatalogLoading(true);
-      setCatalogError('');
-
-      try {
-          let offset = 0;
-          let allExercises: Exercise[] = [];
-          let hasMore = true;
-
-          while (hasMore) {
-              const response = await fetch(
-                  `${API_EXERCISES}/exercises?limit=25&offset=${offset}`,
-              );
-
-              const result = await parseApiResponse<Exercise[]>(response);
-
-              if (!response.ok) {
-                  throw new Error(
-                      getApiErrorMessage(
-                          (result as ApiErrorResponse).message,
-                      ),
-                  );
-              }
-
-              const pageExercises = getExerciseArray(result);
-
-              if (pageExercises.length === 0) {
-                  hasMore = false;
-                  continue;
-              }
-
-              const existingIds = new Set(
-                  allExercises.map((exercise) => exercise.exerciseId),
-              );
-
-              const newExercises = pageExercises.filter(
-                  (exercise) => !existingIds.has(exercise.exerciseId),
-              );
-
-              if (newExercises.length === 0) {
-                  hasMore = false;
-                  continue;
-              }
-
-              allExercises = [...allExercises, ...newExercises];
-
-              offset += pageExercises.length;
-
-              if (pageExercises.length < 25) {
-                  hasMore = false;
-              }
-          }
-
-          setCatalog(allExercises);
-
-          if (allExercises.length === 0) {
-              setCatalogError('No se encontraron ejercicios en el catálogo.');
-          }
-
-      } catch (error) {
-          console.error('Error cargando catálogo:', error);
-
-          setCatalogError(
-              'No fue posible cargar los ejercicios. Inténtalo nuevamente.',
-          );
-      } finally {
-          setCatalogLoading(false);
-      }
-  };
-
-
-  const openCatalog = () => {
-    setCatalogSearch('');
-    setShowCatalog(true);
-
-    if (catalog.length === 0) {
-      fetchCatalog();
-    }
-  };
-
-  const filteredCatalog = useMemo(() => {
-    const query = catalogSearch.trim().toLowerCase();
-
-    return catalog.filter((exercise) =>
-      exercise.name.toLowerCase().includes(query),
-    );
-  }, [catalog, catalogSearch]);
-
-  const addExercise = (exercise: Exercise) => {
-    const description = (exercise.instructions || [])
-        .map((step, index) =>
-            `${index + 1}. ${step.replace(/^Step:\d+\s*/i, '')}`,
-        )
-        .join('\n');
-
-    const newExercise: SelectedExercise = {
-        key: `${exercise.exerciseId}-${Date.now()}`,
-        exerciseId: exercise.exerciseId,
-        exerciseName: exercise.name,
-        description,
-        mediaUrl: exercise.gifUrl,
-        frequency: '',
-        duration: '',
-        equipment: '',
-    };
-
-    setSelectedExercises((prev) => {
-        // Evitar agregar dos veces el mismo ejercicio.
-        if (
-            prev.some(
-                (item) => item.exerciseId === exercise.exerciseId,
-            )
-        ) {
-            return prev;
-        }
-
-        return [...prev, newExercise];
-    });
-
-    setShowCatalog(false);
-  };
-
-  useEffect(() => {
-    if (!params.exercise) return;
-
-    try {
-        const exercise = JSON.parse(params.exercise) as Exercise;
-
-        addExercise(exercise);
-
-        router.setParams({ exercise: undefined });
-    } catch (error) {
-        console.error(
-            'No se pudo recuperar el ejercicio seleccionado:',
-            error,
-        );
-    }
-  }, [params.exercise]);
-
-  const updateExerciseField = (
-    key: string,
-    field: 'frequency' | 'duration' | 'equipment',
-    value: string,
-  ) => {
-    setSelectedExercises((prev) =>
-      prev.map((item) =>
-        item.key === key ? { ...item, [field]: value } : item,
-      ),
-    );
-  };
-
-  const removeExercise = (key: string) => {
-    setSelectedExercises((prev) => prev.filter((item) => item.key !== key));
-  };
-
-  // Crear una prescripción o actualizar una existente.
-  const handleCreatePrescriptions = async () => {
-    if (!isPatientValidated || !patient) {
-      showAlert('Validación requerida', 'Primero debes validar el ID del paciente.');
-      return;
-    }
-
-    if (!patient.hasMedicalRecord) {
-      showAlert(
-        'Expediente requerido',
-        'El paciente necesita contar con un expediente médico antes de recibir ejercicios.',
-      );
-      return;
-    }
-
-    if (selectedExercises.length === 0) {
-      showAlert('Sin ejercicios', 'Agrega al menos un ejercicio para continuar.');
-      return;
-    }
-
-    const incomplete = selectedExercises.some(
-      (item) => !item.frequency.trim() || !item.duration.trim(),
-    );
-
-    if (incomplete) {
-      showAlert(
-        'Campos incompletos',
-        'Completa la frecuencia y duración del ejercicio.',
-      );
-      return;
-    }
-
-    setIsLoading(true);
-    setLoadingMessage(
-      isEditingPrescription
-        ? 'Guardando cambios...'
-        : 'Asignando ejercicios al paciente...',
-    );
-
-    try {
-      const token = await getToken();
-      const baseUrl = getBaseUrl();
-
-      if (isEditingPrescription) {
-        // Actualizar la prescripción existente.
-        const exercise = selectedExercises[0];
-
-        const response = await fetch(
-          `${baseUrl}/prescriptions/${encodeURIComponent(params.prescriptionId!)}`,
-          {
-            method: 'PATCH',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${token}`,
-            },
-            body: JSON.stringify({
-              exerciseName: exercise.exerciseName,
-              description: exercise.description || exercise.exerciseName,
-              frequency: exercise.frequency.trim(),
-              duration: exercise.duration.trim(),
-              equipment: exercise.equipment.trim() || undefined,
-              mediaUrl: exercise.mediaUrl || undefined,
-            }),
-          },
-        );
-
-        const result = await parseApiResponse<unknown>(response);
-
-        if (!response.ok) {
-          throw new Error(
-            getApiErrorMessage((result as ApiErrorResponse).message),
-          );
-        }
-
-        showAlert(
-          '¡Cambios guardados!',
-          'La prescripción se actualizó correctamente.',
-          () => {
-            router.replace('/(admin)/prescription');
-          },
-        );
-      } else {
-        // Crear nuevas prescripciones, conservando el comportamiento actual.
-        for (const exercise of selectedExercises) {
-          const response = await fetch(`${baseUrl}/prescriptions`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${token}`,
-            },
-            body: JSON.stringify({
-              patientId: patient.id,
-              exerciseName: exercise.exerciseName,
-              description: exercise.description || exercise.exerciseName,
-              frequency: exercise.frequency.trim(),
-              duration: exercise.duration.trim(),
-              equipment: exercise.equipment.trim() || undefined,
-              mediaUrl: exercise.mediaUrl || undefined,
-            }),
-          });
-
-          const result = await parseApiResponse<unknown>(response);
-
-          if (!response.ok) {
-            throw new Error(
-              getApiErrorMessage((result as ApiErrorResponse).message),
-            );
-          }
-        }
-
-        showAlert(
-          '¡Prescripciones asignadas!',
-          `Se asignaron correctamente ${selectedExercises.length} ejercicio(s) a ${patient.name}.`,
-          () => {
-            router.replace('/(admin)/prescription');
-          },
-        );
-      }
-    } catch (error) {
-      const message =
-        error instanceof Error
-          ? error.message
-          : 'Ocurrió un error al guardar la prescripción.';
-
-      if (
-        message.includes(
-          'El paciente debe haber asistido al menos a una cita finalizada',
-        )
-      ) {
-        showAlert(
-          'Cita finalizada requerida',
-          'Este paciente todavía no cuenta con una cita finalizada. Primero debe asistir a una consulta para que puedas asignarle ejercicios.',
-        );
-      } else {
-        console.error('Error guardando prescripción:', error);
-
-        showAlert(
-          'No fue posible completar la operación',
-          message,
-        );
-      }
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
@@ -873,8 +212,8 @@ export function NewPrescriptionAdminView() {
 
         <Text style={styles.topInstruction}>
           {isEditingPrescription
-          ? 'Estás modificando una prescripción del siguiente paciente:'
-          : 'Ingresa el ID del paciente al que deseas asignarle ejercicios:'}
+            ? 'Estás modificando una prescripción del siguiente paciente:'
+            : 'Ingresa el ID del paciente al que deseas asignarle ejercicios:'}
         </Text>
 
         <View style={styles.validateRow}>
@@ -976,7 +315,6 @@ export function NewPrescriptionAdminView() {
                     {exercise.exerciseName}
                   </Text>
 
-                  
                   {!isEditingPrescription && (
                     <TouchableOpacity
                       onPress={() => removeExercise(exercise.key)}
@@ -1035,16 +373,16 @@ export function NewPrescriptionAdminView() {
               onPress={openCatalog}
               activeOpacity={0.85}
             >
-            <Plus color="#111827" size={20} />
-            <Text style={styles.addExerciseText}>Asignar ejercicio</Text>
-          </TouchableOpacity>
+              <Plus color="#111827" size={20} />
+              <Text style={styles.addExerciseText}>Asignar ejercicio</Text>
+            </TouchableOpacity>
           )}
 
           <TouchableOpacity
             style={[
               styles.createButton,
               (!isPatientValidated || !patient?.hasMedicalRecord || selectedExercises.length === 0) &&
-                styles.disabledButton,
+              styles.disabledButton,
             ]}
             onPress={handleCreatePrescriptions}
             disabled={isLoading}

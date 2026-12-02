@@ -1,0 +1,443 @@
+import { useRouter } from 'expo-router';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  ExerciseCatalogItem,
+  MedicalRecordDetail,
+  PatientRecordSummary,
+  SelectedExercise,
+} from '../../domain/entities/prescriptions.entity';
+import { PrescriptionsDatasourceImpl } from '../../infraestructure/datasources/prescriptions.datasource.impl';
+import { PrescriptionsRepositoryImpl } from '../../infraestructure/repositories/prescriptions.repository.impl';
+
+const prescriptionsDatasource = new PrescriptionsDatasourceImpl();
+const prescriptionsRepository = new PrescriptionsRepositoryImpl(prescriptionsDatasource);
+
+interface UseNewPrescriptionAdminParams {
+  exerciseParam?: string;
+  newSession?: string;
+  patientIdParam?: string;
+  mode?: string;
+  prescriptionId?: string;
+  onClearExerciseParam?: () => void;
+}
+
+export function useNewPrescriptionAdmin({
+  exerciseParam,
+  newSession,
+  patientIdParam,
+  mode,
+  prescriptionId,
+  onClearExerciseParam,
+}: UseNewPrescriptionAdminParams) {
+  const router = useRouter();
+  const isEditingPrescription = mode === 'edit-exercise';
+
+  const [patientId, setPatientId] = useState('');
+  const [patient, setPatient] = useState<PatientRecordSummary | null>(null);
+  const [isPatientValidated, setIsPatientValidated] = useState(false);
+
+  const [selectedExercises, setSelectedExercises] = useState<SelectedExercise[]>([]);
+  const [catalog, setCatalog] = useState<ExerciseCatalogItem[]>([]);
+  const [catalogLoading, setCatalogLoading] = useState(false);
+  const [catalogError, setCatalogError] = useState('');
+  const [catalogSearch, setCatalogSearch] = useState('');
+  const [showCatalog, setShowCatalog] = useState(false);
+
+  const [isLoading, setIsLoading] = useState(false);
+  const [loadingMessage, setLoadingMessage] = useState('Procesando solicitud...');
+
+  const [showRecord, setShowRecord] = useState(false);
+  const [medicalRecord, setMedicalRecord] = useState<MedicalRecordDetail | null>(null);
+  const [recordLoading, setRecordLoading] = useState(false);
+
+  const [alertConfig, setAlertConfig] = useState({
+    visible: false,
+    title: '',
+    message: '',
+    onConfirm: () => {},
+  });
+
+  const showAlert = (
+    title: string,
+    message: string,
+    onConfirm: () => void = () => {},
+  ) => {
+    setAlertConfig({ visible: true, title, message, onConfirm });
+  };
+
+  const hideAlert = () => {
+    const callback = alertConfig.onConfirm;
+    setAlertConfig((prev) => ({ ...prev, visible: false }));
+    callback();
+  };
+
+  const resetForm = () => {
+    setPatientId('');
+    setPatient(null);
+    setIsPatientValidated(false);
+    setSelectedExercises([]);
+    setShowRecord(false);
+    setMedicalRecord(null);
+    setRecordLoading(false);
+    setShowCatalog(false);
+    setCatalogSearch('');
+    setAlertConfig({
+      visible: false,
+      title: '',
+      message: '',
+      onConfirm: () => {},
+    });
+  };
+
+  useEffect(() => {
+    if (!newSession) return;
+    resetForm();
+  }, [newSession]);
+
+  useEffect(() => {
+    if (!isEditingPrescription || !prescriptionId) return;
+
+    const loadPrescriptionForEdit = async () => {
+      setIsLoading(true);
+      setLoadingMessage('Cargando prescripción...');
+
+      try {
+        const prescription = await prescriptionsRepository.getPrescriptionById(prescriptionId);
+        const currentPatientId = prescription.patientId || patientIdParam;
+
+        if (!currentPatientId) {
+          throw new Error('No se pudo identificar al paciente de esta prescripción.');
+        }
+
+        const patientResult = await prescriptionsRepository.getPatientById(currentPatientId);
+
+        setPatientId(currentPatientId);
+        setPatient(patientResult);
+        setIsPatientValidated(true);
+
+        setSelectedExercises([
+          {
+            key: prescription.id,
+            exerciseId: prescription.id,
+            exerciseName: prescription.exerciseName || '',
+            description: prescription.description || '',
+            mediaUrl: prescription.mediaUrl || '',
+            frequency: prescription.frequency || '',
+            duration: prescription.duration || '',
+            equipment: prescription.equipment || '',
+          },
+        ]);
+      } catch (error) {
+        console.error('Error cargando prescripción para editar:', error);
+        showAlert(
+          'No fue posible cargar la prescripción',
+          error instanceof Error
+            ? error.message
+            : 'Ocurrió un error al recuperar los datos.',
+        );
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    loadPrescriptionForEdit();
+  }, [isEditingPrescription, prescriptionId, patientIdParam]);
+
+  const handlePatientIdChange = (value: string) => {
+    setPatientId(value);
+    setPatient(null);
+    setIsPatientValidated(false);
+    setMedicalRecord(null);
+    setShowRecord(false);
+  };
+
+  const handleValidatePatient = async () => {
+    if (!patientId.trim()) {
+      showAlert('Campo vacío', 'Ingresa el ID del paciente.');
+      return;
+    }
+
+    setIsLoading(true);
+    setLoadingMessage('Validando información del paciente...');
+
+    try {
+      const patientData = await prescriptionsRepository.getPatientById(patientId.trim());
+      setPatient(patientData);
+      setIsPatientValidated(true);
+
+      showAlert(
+        'Paciente encontrado',
+        patientData.hasMedicalRecord
+          ? 'Sus datos se cargaron correctamente. Ya cuenta con expediente médico.'
+          : 'El paciente no cuenta con expediente médico. No podrá recibir prescripciones hasta que se registre uno.',
+      );
+    } catch (error: any) {
+      console.error('Error validando paciente:', error);
+
+      if (error?.message === 'SESSION_EXPIRED') {
+        showAlert('Error de conexión', 'Tu sesión expiró. Inicia sesión nuevamente.');
+      } else if (error?.message === 'API_URL_NOT_CONFIGURED') {
+        showAlert('Error de conexión', 'No se encontró EXPO_PUBLIC_API_URL.');
+      } else if (error?.status === 404) {
+        showAlert(
+          'Paciente no encontrado',
+          error?.message || 'Ocurrió un error inesperado.',
+        );
+      } else if (error?.message && error.message !== 'Ocurrió un error inesperado.') {
+        showAlert('No fue posible validar', error.message);
+      } else {
+        showAlert('Error de conexión', 'No fue posible comunicarse con el servidor.');
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleViewMedicalRecord = async () => {
+    if (!patient || !patient.hasMedicalRecord) return;
+
+    setRecordLoading(true);
+
+    try {
+      const record = await prescriptionsRepository.getMedicalRecordByPatientId(patient.id);
+      setMedicalRecord(record);
+      setShowRecord(true);
+    } catch (error) {
+      console.error('Error consultando expediente:', error);
+      const message =
+        error instanceof Error && error.message === 'EXPEDIENTE_NOT_FOUND'
+          ? 'No se encontró el expediente de este paciente.'
+          : 'No fue posible consultar el expediente médico.';
+
+      showAlert(
+        error instanceof Error && error.message === 'EXPEDIENTE_NOT_FOUND'
+          ? 'Expediente no encontrado'
+          : 'Error',
+        message,
+      );
+    } finally {
+      setRecordLoading(false);
+    }
+  };
+
+  const fetchCatalog = async () => {
+    setCatalogLoading(true);
+    setCatalogError('');
+
+    try {
+      const allExercises = await prescriptionsRepository.getExerciseCatalog();
+      setCatalog(allExercises);
+
+      if (allExercises.length === 0) {
+        setCatalogError('No se encontraron ejercicios en el catálogo.');
+      }
+    } catch (error) {
+      console.error('Error cargando catálogo:', error);
+      setCatalogError('No fue posible cargar los ejercicios. Inténtalo nuevamente.');
+    } finally {
+      setCatalogLoading(false);
+    }
+  };
+
+  const openCatalog = () => {
+    setCatalogSearch('');
+    setShowCatalog(true);
+
+    if (catalog.length === 0) {
+      fetchCatalog();
+    }
+  };
+
+  const filteredCatalog = useMemo(() => {
+    const query = catalogSearch.trim().toLowerCase();
+    return catalog.filter((exercise) =>
+      exercise.name.toLowerCase().includes(query),
+    );
+  }, [catalog, catalogSearch]);
+
+  const addExercise = (exercise: ExerciseCatalogItem) => {
+    const description = (exercise.instructions || [])
+      .map((step, index) => `${index + 1}. ${step.replace(/^Step:\d+\s*/i, '')}`)
+      .join('\n');
+
+    const newExercise: SelectedExercise = {
+      key: `${exercise.exerciseId}-${Date.now()}`,
+      exerciseId: exercise.exerciseId,
+      exerciseName: exercise.name,
+      description,
+      mediaUrl: exercise.gifUrl,
+      frequency: '',
+      duration: '',
+      equipment: '',
+    };
+
+    setSelectedExercises((prev) => {
+      if (prev.some((item) => item.exerciseId === exercise.exerciseId)) {
+        return prev;
+      }
+      return [...prev, newExercise];
+    });
+
+    setShowCatalog(false);
+  };
+
+  useEffect(() => {
+    if (!exerciseParam) return;
+
+    try {
+      const exercise = JSON.parse(exerciseParam) as ExerciseCatalogItem;
+      addExercise(exercise);
+      onClearExerciseParam?.();
+    } catch (error) {
+      console.error('No se pudo recuperar el ejercicio seleccionado:', error);
+    }
+  }, [exerciseParam]);
+
+  const updateExerciseField = (
+    key: string,
+    field: 'frequency' | 'duration' | 'equipment',
+    value: string,
+  ) => {
+    setSelectedExercises((prev) =>
+      prev.map((item) => (item.key === key ? { ...item, [field]: value } : item)),
+    );
+  };
+
+  const removeExercise = (key: string) => {
+    setSelectedExercises((prev) => prev.filter((item) => item.key !== key));
+  };
+
+  const handleCreatePrescriptions = async () => {
+    if (!isPatientValidated || !patient) {
+      showAlert('Validación requerida', 'Primero debes validar el ID del paciente.');
+      return;
+    }
+
+    if (!patient.hasMedicalRecord) {
+      showAlert(
+        'Expediente requerido',
+        'El paciente necesita contar con un expediente médico antes de recibir ejercicios.',
+      );
+      return;
+    }
+
+    if (selectedExercises.length === 0) {
+      showAlert('Sin ejercicios', 'Agrega al menos un ejercicio para continuar.');
+      return;
+    }
+
+    const incomplete = selectedExercises.some(
+      (item) => !item.frequency.trim() || !item.duration.trim(),
+    );
+
+    if (incomplete) {
+      showAlert(
+        'Campos incompletos',
+        'Completa la frecuencia y duración del ejercicio.',
+      );
+      return;
+    }
+
+    setIsLoading(true);
+    setLoadingMessage(
+      isEditingPrescription
+        ? 'Guardando cambios...'
+        : 'Asignando ejercicios al paciente...',
+    );
+
+    try {
+      if (isEditingPrescription) {
+        const exercise = selectedExercises[0];
+        await prescriptionsRepository.updatePrescription(prescriptionId!, {
+          exerciseName: exercise.exerciseName,
+          description: exercise.description || exercise.exerciseName,
+          frequency: exercise.frequency.trim(),
+          duration: exercise.duration.trim(),
+          equipment: exercise.equipment.trim() || undefined,
+          mediaUrl: exercise.mediaUrl || undefined,
+        });
+
+        showAlert(
+          '¡Cambios guardados!',
+          'La prescripción se actualizó correctamente.',
+          () => {
+            router.replace('/(admin)/prescription');
+          },
+        );
+      } else {
+        for (const exercise of selectedExercises) {
+          await prescriptionsRepository.createPrescription({
+            patientId: patient.id,
+            exerciseName: exercise.exerciseName,
+            description: exercise.description || exercise.exerciseName,
+            frequency: exercise.frequency.trim(),
+            duration: exercise.duration.trim(),
+            equipment: exercise.equipment.trim() || undefined,
+            mediaUrl: exercise.mediaUrl || undefined,
+          });
+        }
+
+        showAlert(
+          '¡Prescripciones asignadas!',
+          `Se asignaron correctamente ${selectedExercises.length} ejercicio(s) a ${patient.name}.`,
+          () => {
+            router.replace('/(admin)/prescription');
+          },
+        );
+      }
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : 'Ocurrió un error al guardar la prescripción.';
+
+      if (
+        message.includes(
+          'El paciente debe haber asistido al menos a una cita finalizada',
+        )
+      ) {
+        showAlert(
+          'Cita finalizada requerida',
+          'Este paciente todavía no cuenta con una cita finalizada. Primero debe asistir a una consulta para que puedas asignarle ejercicios.',
+        );
+      } else {
+        console.error('Error guardando prescripción:', error);
+        showAlert('No fue posible completar la operación', message);
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return {
+    isEditingPrescription,
+    patientId,
+    patient,
+    isPatientValidated,
+    selectedExercises,
+    catalogLoading,
+    catalogError,
+    catalogSearch,
+    setCatalogSearch,
+    showCatalog,
+    setShowCatalog,
+    isLoading,
+    loadingMessage,
+    showRecord,
+    setShowRecord,
+    medicalRecord,
+    recordLoading,
+    alertConfig,
+    hideAlert,
+    handlePatientIdChange,
+    handleValidatePatient,
+    handleViewMedicalRecord,
+    fetchCatalog,
+    openCatalog,
+    filteredCatalog,
+    addExercise,
+    updateExerciseField,
+    removeExercise,
+    handleCreatePrescriptions,
+  };
+}
