@@ -17,6 +17,16 @@ export const usePatientAppointmentsQuery = () => {
   });
 };
 
+export const useNextAppointmentQuery = () => {
+  const { user } = useAuth();
+
+  return useQuery({
+    queryKey: ["appointments", "next", user?.id],
+    queryFn: () => appointmentsRepository.getNextByPatient(),
+    enabled: !!user?.id,
+  });
+};
+
 // Obtiene las horas ocupadas para una fecha "AAAA-MM-DD" en hora local
 export const useOccupiedSlotsQuery = (selectedDate: string) => {
   const { data: patientAppointments = [] } = usePatientAppointmentsQuery();
@@ -51,6 +61,7 @@ export const useCreateAppointmentMutation = () => {
       appointmentsRepository.create(payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["appointments", user?.id] });
+      queryClient.invalidateQueries({ queryKey: ["appointments", "next", user?.id] });
       queryClient.invalidateQueries({ queryKey: ["appointments", "all"] });
     },
   });
@@ -65,6 +76,7 @@ export const useCancelAppointmentMutation = () => {
       appointmentsRepository.cancel(appointmentId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["appointments", user?.id] });
+      queryClient.invalidateQueries({ queryKey: ["appointments", "next", user?.id] });
       queryClient.invalidateQueries({ queryKey: ["appointments", "all"] });
     },
   });

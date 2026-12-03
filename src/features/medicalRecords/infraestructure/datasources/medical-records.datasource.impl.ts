@@ -1,3 +1,4 @@
+import { httpClient } from '@/core/api/axios.adapter';
 import * as SecureStore from 'expo-secure-store';
 import { MedicalRecordsDatasource } from '../../domain/datasources/medical-records.datasource';
 import {
@@ -246,4 +247,22 @@ export class MedicalRecordsDatasourceImpl implements MedicalRecordsDatasource {
       );
     }
   }
+
+  async getMyMedicalRecord(): Promise<MedicalRecordDetail | null> {
+    try {
+      return await httpClient.get<MedicalRecordDetail | null>(
+        '/create-medical-records/me',
+      );
+    } catch (error: any) {
+      if (error?.response?.status === 404) {
+        return null;
+      }
+      throw new MedicalRecordApiError(
+        error?.response?.data?.message ||
+          'No se pudo obtener tu expediente médico.',
+        { status: error?.response?.status },
+      );
+    }
+  }
 }
+

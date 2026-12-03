@@ -8,6 +8,7 @@ import {
 
 export interface MedicalRecordsRepository {
   getMedicalRecords(): Promise<MedicalRecordSummary[]>;
+  getMyMedicalRecord(): Promise<MedicalRecordDetail | null>;
   getPatientById(patientId: string): Promise<PatientForMedicalRecord>;
   createMedicalRecord(payload: CreateMedicalRecordPayload): Promise<void>;
   getMedicalRecordById(id: string): Promise<MedicalRecordDetail>;
