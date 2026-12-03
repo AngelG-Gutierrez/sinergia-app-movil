@@ -1,3 +1,7 @@
+import { useNextAppointmentQuery } from "@/features/appointments/application/hooks/useAppointments";
+import { toLocalDateString } from "@/features/appointments/domain/utils/appointment-date.util";
+import { useMyMedicalRecord } from "@/features/medicalRecords/application/hooks/useMyMedicalRecord";
+import { usePrescriptions } from "@/features/prescriptions/application/hooks/usePrescriptions";
 import { router, Stack } from "expo-router";
 import {
   Bell,
@@ -10,8 +14,11 @@ import {
   Phone,
   Stethoscope,
 } from "lucide-react-native";
+import { useMemo } from "react";
 import {
+  Alert,
   Image,
+  Linking,
   ScrollView,
   StatusBar,
   StyleSheet,
@@ -25,11 +32,76 @@ import {
 } from "react-native-safe-area-context";
 import { useAuth } from "../providers/authProvider";
 
+// Configura aquí WhatsApp (wa.link) y el número telefónico cuando los tengas listos.
+const CONTACT_CONFIG = {
+  whatsappUrl: "https://wa.link/hn2u9x", 
+  facebookUrl: "https://www.facebook.com/share/1WWzJ8mffT/",
+  instagramUrl:
+    "https://www.instagram.com/fisiosinergia12?lqvp=MTdsOXFieXRxbmgybQ==",
+  phoneNumber: "+522431271086", 
+};
+
+const formatToDdMmYyyy = (dateInput?: string | Date | null): string => {
+  if (!dateInput) return "dd / mm / aaaa";
+  const localStr = toLocalDateString(dateInput);
+  if (!localStr) return "dd / mm / aaaa";
+  const [year, month, day] = localStr.split("-");
+  return `${day} / ${month} / ${year}`;
+};
+
 export function HomePatientScreen() {
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const firstName = user?.name ? user.name.split(" ")[0] : "Usuario";
   const userInitial = user?.name ? user.name.charAt(0).toUpperCase() : "U";
+
+  const { data: nextAppointment } = useNextAppointmentQuery();
+  const { totalExercises } = usePrescriptions();
+  const { record } = useMyMedicalRecord();
+
+  const formattedNextAppointmentDate = useMemo(() => {
+    if (!nextAppointment?.date) return null;
+    return formatToDdMmYyyy(nextAppointment.date);
+  }, [nextAppointment?.date]);
+
+  const formattedRecordCreatedAt = useMemo(() => {
+    if (!record?.createdAt) return "dd / mm / aaaa";
+    return formatToDdMmYyyy(record.createdAt);
+  }, [record?.createdAt]);
+
+  const handleOpenExternalLink = async (
+    url: string,
+    unavailableMessage: string,
+  ) => {
+    const trimmed = url.trim();
+    if (!trimmed) {
+      Alert.alert("Próximamente", unavailableMessage);
+      return;
+    }
+
+    try {
+      await Linking.openURL(trimmed);
+    } catch {
+      Alert.alert("Error", "No se pudo abrir el enlace solicitado.");
+    }
+  };
+
+  const handleOpenPhone = async () => {
+    const cleanedPhone = CONTACT_CONFIG.phoneNumber.replace(/[^+\d]/g, "");
+    if (!cleanedPhone) {
+      Alert.alert(
+        "Próximamente",
+        "El número telefónico de contacto aún no está configurado.",
+      );
+      return;
+    }
+
+    try {
+      await Linking.openURL(`tel:${cleanedPhone}`);
+    } catch {
+      Alert.alert("Error", "No se pudo iniciar la llamada telefónica.");
+    }
+  };
 
   return (
     <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
@@ -73,20 +145,59 @@ export function HomePatientScreen() {
         </View>
 
         <View style={styles.cardsRow}>
+          {/* Tarjeta: Tu próxima cita */}
           <View style={styles.summaryCard}>
             <CalendarClock color="#000000" size={28} style={styles.cardIcon} />
             <Text style={styles.cardTitle}>Tu próxima cita</Text>
-            <Text style={styles.cardDateText}>dd / mm / aaaa</Text>
-            <TouchableOpacity style={styles.detailsBtn} activeOpacity={0.8}>
-              <Text style={styles.detailsBtnText}>Ver detalles</Text>
-            </TouchableOpacity>
+
+            {nextAppointment && formattedNextAppointmentDate ? (
+              <>
+                <Text style={styles.cardDateText}>
+                  {formattedNextAppointmentDate}
+                </Text>
+                <TouchableOpacity
+                  style={styles.detailsBtn}
+                  activeOpacity={0.8}
+                  onPress={() =>
+                    router.push({
+                      pathname: "/(patient)/appointments",
+                      params: { selectedAppointmentId: nextAppointment.id },
+                    })
+                  }
+                >
+                  <Text style={styles.detailsBtnText}>Ver detalles</Text>
+                </TouchableOpacity>
+              </>
+            ) : (
+              <>
+                <Text style={styles.emptyAppointmentTitle}>
+                  No tienes citas disponibles
+                </Text>
+                <Text style={styles.emptyAppointmentHint}>
+                  Mantén constancia en tus ejercicios y agenda tu próxima sesión
+                  cuando lo necesites.
+                </Text>
+                <TouchableOpacity
+                  style={styles.detailsBtn}
+                  activeOpacity={0.8}
+                  onPress={() => router.push("/(patient)/newAppointment")}
+                >
+                  <Text style={styles.detailsBtnText}>Agendar cita</Text>
+                </TouchableOpacity>
+              </>
+            )}
           </View>
 
+          {/* Tarjeta: Ejercicios pendientes */}
           <View style={styles.summaryCard}>
             <Dumbbell color="#000000" size={28} style={styles.cardIcon} />
             <Text style={styles.cardTitle}>Ejercicios pendientes</Text>
-            <Text style={styles.cardCountText}>2</Text>
-            <TouchableOpacity style={styles.detailsBtn} activeOpacity={0.8}>
+            <Text style={styles.cardCountText}>{totalExercises}</Text>
+            <TouchableOpacity
+              style={styles.detailsBtn}
+              activeOpacity={0.8}
+              onPress={() => router.push("/(patient)/prescriptions")}
+            >
               <Text style={styles.detailsBtnText}>Ver detalles</Text>
             </TouchableOpacity>
           </View>
@@ -97,6 +208,7 @@ export function HomePatientScreen() {
           aplicación para tu pronta recuperación.
         </Text>
 
+        {/* Sección: Resumen de expediente actual */}
         <View style={styles.recordCard}>
           <Text style={styles.recordSectionTitle}>
             Resúmen de expediente actual
@@ -105,7 +217,9 @@ export function HomePatientScreen() {
           <View style={styles.recordHeaderRow}>
             <View>
               <Text style={styles.fieldLabel}>ID DEL EXPEDIENTE</Text>
-              <Text style={styles.recordId}>#001</Text>
+              <Text style={styles.recordId}>
+                {record?.id ? `#${record.id.slice(0, 8)}` : "Sin expediente"}
+              </Text>
             </View>
             <View style={styles.recordBadgeIcon}>
               <ClipboardList color="#2B7A9E" size={22} />
@@ -119,57 +233,49 @@ export function HomePatientScreen() {
               <Calendar color="#2B7A9E" size={20} />
             </View>
             <View style={{ marginLeft: 10 }}>
-              <Text style={styles.fieldLabel}>FECHA DE VISITA</Text>
-              <Text style={styles.dateValue}>dd / mm / aaaa</Text>
+              <Text style={styles.fieldLabel}>FECHA DE CREACIÓN</Text>
+              <Text style={styles.dateValue}>{formattedRecordCreatedAt}</Text>
             </View>
           </View>
 
           <View style={styles.sectionBlock}>
             <View style={styles.sectionTitleRow}>
               <Stethoscope color="#000000" size={20} />
-              <Text style={styles.blockTitle}>Situación del paciente</Text>
+              <Text style={styles.blockTitle}>Antecedentes</Text>
             </View>
             <View style={styles.infoTextBox}>
               <Text style={styles.infoText}>
-                Texto Texto Texto Texto Texto Texto Texto Texto Texto Texto
+                {record?.history || "Sin antecedentes registrados."}
               </Text>
             </View>
           </View>
 
           <View style={styles.sectionBlock}>
             <View style={styles.sectionTitleRow}>
-              <Dumbbell color="#000000" size={20} />
-              <Text style={styles.blockTitle}>Ejercicios asignados</Text>
+              <ClipboardList color="#000000" size={20} />
+              <Text style={styles.blockTitle}>Diagnóstico previo</Text>
             </View>
-            <View style={styles.assignedExerciseRow}>
-              <View style={styles.assignedLeft}>
-                <View style={styles.recordBadgeIcon}>
-                  <ClipboardList color="#000000" size={22} />
-                </View>
-                <Text style={styles.exerciseNumber}>3</Text>
-              </View>
-              <TouchableOpacity
-                style={styles.miniDetailsBtn}
-                activeOpacity={0.8}
-              >
-                <Text style={styles.miniDetailsBtnText}>Ver detalles</Text>
-              </TouchableOpacity>
+            <View style={styles.infoTextBox}>
+              <Text style={styles.infoText}>
+                {record?.diagnosis || "Sin diagnóstico previo registrado."}
+              </Text>
             </View>
           </View>
 
           <View style={styles.sectionBlock}>
             <View style={styles.sectionTitleRow}>
               <FileText color="#000000" size={20} />
-              <Text style={styles.blockTitle}>Indicaciones médicas</Text>
+              <Text style={styles.blockTitle}>Observaciones</Text>
             </View>
             <View style={styles.infoTextBox}>
               <Text style={styles.infoText}>
-                Texto Texto Texto Texto Texto Texto Texto Texto Texto Texto
+                {record?.evolution || "Sin observaciones registradas."}
               </Text>
             </View>
           </View>
         </View>
 
+        {/* Botones de contacto */}
         <View style={styles.contactContainer}>
           <Text style={styles.contactTitle}>
             ¿Dudas o sugerencias? Contáctanos
@@ -178,6 +284,12 @@ export function HomePatientScreen() {
             <TouchableOpacity
               style={[styles.socialCircle, { backgroundColor: "#25D366" }]}
               activeOpacity={0.8}
+              onPress={() =>
+                handleOpenExternalLink(
+                  CONTACT_CONFIG.whatsappUrl,
+                  "El enlace de WhatsApp aún no está configurado.",
+                )
+              }
             >
               <MessageCircle color="#FFFFFF" size={22} />
             </TouchableOpacity>
@@ -185,6 +297,12 @@ export function HomePatientScreen() {
             <TouchableOpacity
               style={[styles.socialCircle, { backgroundColor: "#1877F2" }]}
               activeOpacity={0.8}
+              onPress={() =>
+                handleOpenExternalLink(
+                  CONTACT_CONFIG.facebookUrl,
+                  "El enlace de Facebook aún no está configurado.",
+                )
+              }
             >
               <MessageCircle color="#FFFFFF" size={22} />
             </TouchableOpacity>
@@ -192,6 +310,12 @@ export function HomePatientScreen() {
             <TouchableOpacity
               style={[styles.socialCircle, { backgroundColor: "#E1306C" }]}
               activeOpacity={0.8}
+              onPress={() =>
+                handleOpenExternalLink(
+                  CONTACT_CONFIG.instagramUrl,
+                  "El enlace de Instagram aún no está configurado.",
+                )
+              }
             >
               <MessageCircle color="#FFFFFF" size={22} />
             </TouchableOpacity>
@@ -199,6 +323,7 @@ export function HomePatientScreen() {
             <TouchableOpacity
               style={[styles.socialCircle, { backgroundColor: "#2B7A9E" }]}
               activeOpacity={0.8}
+              onPress={handleOpenPhone}
             >
               <Phone color="#FFFFFF" size={22} />
             </TouchableOpacity>
@@ -311,6 +436,21 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontSize: 12,
     fontWeight: "600",
+  },
+  emptyAppointmentTitle: {
+    fontSize: 14,
+    fontWeight: "bold",
+    color: "#2B7A9E",
+    textAlign: "center",
+    marginBottom: 6,
+  },
+  emptyAppointmentHint: {
+    fontSize: 11,
+    color: "#6B7280",
+    textAlign: "center",
+    lineHeight: 16,
+    marginBottom: 12,
+    paddingHorizontal: 4,
   },
   healthMessage: {
     fontSize: 13,

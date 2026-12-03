@@ -7,6 +7,7 @@ export interface CreateAppointmentPayload {
 
 export abstract class AppointmentsDatasource {
   abstract getByPatient(): Promise<AppointmentEntity[]>;
+  abstract getNextByPatient(): Promise<AppointmentEntity | null>;
   abstract getAllActive(): Promise<AppointmentEntity[]>;
   abstract create(
     payload: CreateAppointmentPayload,

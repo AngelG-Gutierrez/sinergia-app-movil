@@ -15,6 +15,10 @@ export class MedicalRecordsRepositoryImpl implements MedicalRecordsRepository {
     return this.datasource.getMedicalRecords();
   }
 
+  getMyMedicalRecord(): Promise<MedicalRecordDetail | null> {
+    return this.datasource.getMyMedicalRecord();
+  }
+
   getPatientById(patientId: string): Promise<PatientForMedicalRecord> {
     return this.datasource.getPatientById(patientId);
   }

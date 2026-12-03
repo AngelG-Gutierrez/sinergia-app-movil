@@ -11,6 +11,11 @@ export class AppointmentsDatasourceImpl implements AppointmentsDatasource {
     return await httpClient.get<AppointmentEntity[]>("/appointments/upcoming");
   }
 
+  async getNextByPatient(): Promise<AppointmentEntity | null> {
+    // @Get('next') AppointmentsController
+    return await httpClient.get<AppointmentEntity | null>("/appointments/next");
+  }
+
   async getAllActive(): Promise<AppointmentEntity[]> {
     try {
       return await httpClient.get<AppointmentEntity[]>("/appointments");
