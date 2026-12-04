@@ -1,7 +1,4 @@
-import { useFocusEffect, useRouter } from 'expo-router';
-import * as SecureStore from 'expo-secure-store';
 import { ChevronRight, ClipboardList, FileQuestion, Plus, Search } from 'lucide-react-native';
-import { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
   ScrollView,
@@ -10,95 +7,24 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  View
+  View,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-
-type MedicalRecord = {
-  id: string;
-  patientId: string;
-  diagnosis: string;
-  history: string;
-  evolution: string;
-  createdAt: string;
-  patient: {
-    id: string;
-    name: string;
-  };
-};
-
+import { formatMedicalRecordLongDate } from '../../domain/utils/medical-record-date.util';
+import { useMedicalRecords } from '../hooks/useMedicalRecords';
 
 export function MedicalRecordsView() {
-  const router = useRouter();
   const insets = useSafeAreaInsets();
-  const [searchQuery, setSearchQuery] = useState('');
-  const [records, setRecords] = useState<MedicalRecord[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-
-  const fetchMedicalRecords = useCallback(async () => {
-    setIsLoading(true);
-
-    try {
-      const token = await SecureStore.getItemAsync('access_token');
-
-      if (!token) {
-        throw new Error('No se encontró una sesión activa.');
-      }
-
-      const baseUrl = process.env.EXPO_PUBLIC_API_URL
-        ?.trim()
-        .replace(/\/+$/, '');
-
-      if (!baseUrl) {
-        throw new Error('No se encontró EXPO_PUBLIC_API_URL.');
-      }
-
-      const response = await fetch(
-        `${baseUrl}/create-medical-records`,
-        {
-          method: 'GET',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error('Error al obtener los expedientes médicos.');
-      }
-
-      const data: MedicalRecord[] = await response.json();
-
-      setRecords(data);
-    } catch (error) {
-      console.error('Error cargando expedientes:', error);
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
-  useFocusEffect(
-    useCallback(() => {
-      fetchMedicalRecords();
-    }, [fetchMedicalRecords])
-  );
-
-  // Filtrar registros según la barra de búsqueda
-  const filteredRecords = records.filter((item) => {
-    const query = searchQuery.toLowerCase().trim();
-
-    const recordId = item.id.toLowerCase();
-    const patientId = item.patient?.id?.toLowerCase() || '';
-    const patientName = item.patient?.name?.toLowerCase() || '';
-
-    return (
-      recordId.includes(query) ||
-      patientId.includes(query) ||
-      patientName.includes(query)
-    );
-  });
-
+  const {
+    searchQuery,
+    setSearchQuery,
+    records,
+    filteredRecords,
+    isLoading,
+    handleOpenCreateRecord,
+    handleOpenRecordDetail,
+    handleClearSearch,
+  } = useMedicalRecords();
 
   return (
     <SafeAreaView style={styles.container} edges={['left', 'right']}>
@@ -156,7 +82,7 @@ export function MedicalRecordsView() {
             <TouchableOpacity
               style={styles.emptyButton}
               activeOpacity={0.85}
-              onPress={() => router.replace('/(admin)/createMedicalRecord')}
+              onPress={handleOpenCreateRecord}
             >
               <Plus color="#FFFFFF" size={20} style={{ marginRight: 8 }} />
               <Text style={styles.emptyButtonText}>
@@ -185,7 +111,7 @@ export function MedicalRecordsView() {
             <TouchableOpacity
               style={styles.emptyButton}
               activeOpacity={0.85}
-              onPress={() => setSearchQuery('')}
+              onPress={handleClearSearch}
             >
               <Text style={styles.emptyButtonText}>
                 Limpiar búsqueda
@@ -199,16 +125,12 @@ export function MedicalRecordsView() {
                 key={item.id}
                 style={styles.recordCard}
                 activeOpacity={0.8}
-                onPress={() => router.push({
-                  pathname: '/(admin)/individualMedicalRecord',
-                  params: { id: item.id }
-                })}
+                onPress={() => handleOpenRecordDetail(item.id)}
               >
                 <View style={styles.recordIconBox}>
                   <ClipboardList color="#000000" size={24} />
                 </View>
 
-                
                 <View style={styles.recordInfo}>
                   <Text style={styles.recordTitle}>
                     ID: {item.id.slice(0, 12) + (item.id.length > 15 ? '...' : '')}
@@ -219,13 +141,7 @@ export function MedicalRecordsView() {
                   </Text>
 
                   <Text style={styles.recordDate}>
-                    Creado: {
-                      new Date(item.createdAt).toLocaleDateString('es-MX', {
-                        day: '2-digit',
-                        month: 'long',
-                        year: 'numeric',
-                      })
-                    }
+                    Creado: {formatMedicalRecordLongDate(item.createdAt)}
                   </Text>
                 </View>
 
@@ -234,7 +150,6 @@ export function MedicalRecordsView() {
                 </View>
               </TouchableOpacity>
             ))}
-
           </View>
         )}
       </ScrollView>
@@ -243,7 +158,7 @@ export function MedicalRecordsView() {
       <TouchableOpacity
         style={[styles.floatingButton, { bottom: Math.max(insets.bottom, 16) }]}
         activeOpacity={0.85}
-        onPress={() => router.replace('/(admin)/createMedicalRecord')}
+        onPress={handleOpenCreateRecord}
       >
         <Plus color="#FFFFFF" size={28} />
       </TouchableOpacity>

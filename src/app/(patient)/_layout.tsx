@@ -1,18 +1,25 @@
+
 import { Tabs } from "expo-router";
 import { Activity, Calendar, Home } from "lucide-react-native";
 
 export default function PatientTabLayout() {
   return (
     <Tabs
-      screenOptions={{ headerShown: false, tabBarActiveTintColor: "#007AFF" }}
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: "#007AFF",
+      }}
     >
       <Tabs.Screen
         name="home"
         options={{
           title: "Inicio",
-          tabBarIcon: ({ color, size }) => <Home size={size} color={color} />,
+          tabBarIcon: ({ color, size }) => (
+            <Home size={size} color={color} />
+          ),
         }}
       />
+
       <Tabs.Screen
         name="appointments"
         options={{
@@ -22,6 +29,7 @@ export default function PatientTabLayout() {
           ),
         }}
       />
+
       <Tabs.Screen
         name="prescriptions"
         options={{
@@ -32,33 +40,22 @@ export default function PatientTabLayout() {
         }}
       />
 
-      <Tabs.Screen
-        name="notifications"
-        options={{
-          href: null,
-          title: "Notificaciones",
-        }}
-      />
+      <Tabs.Screen name="notifications" options={{ href: null, tabBarStyle: { display: "none" }, }} />
+
       <Tabs.Screen
         name="profile"
         options={{
           href: null,
           title: "Perfil",
+          tabBarStyle: { display: "none" },
         }}
       />
-      <Tabs.Screen
-        name="newAppointment"
-        options={{
-          href: null,
-          title: "Nueva Cita",
-        }}
-      />
+
+      <Tabs.Screen name="newAppointment" options={{ href: null, tabBarStyle: { display: "none" }, }} />
+
       <Tabs.Screen
         name="prescriptionsDetails"
-        options={{
-          href: null,
-          title: "Detalles de Ejercicios",
-        }}
+        options={{ href: null, tabBarStyle: { display: "none" }, }}
       />
     </Tabs>
   );

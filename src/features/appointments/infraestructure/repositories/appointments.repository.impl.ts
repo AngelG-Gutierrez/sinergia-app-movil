@@ -13,6 +13,10 @@ export class AppointmentsRepositoryImpl implements AppointmentsRepository {
     return this.datasource.getByPatient();
   }
 
+  getNextByPatient(): Promise<AppointmentEntity | null> {
+    return this.datasource.getNextByPatient();
+  }
+
   getAllActive(): Promise<AppointmentEntity[]> {
     return this.datasource.getAllActive();
   }

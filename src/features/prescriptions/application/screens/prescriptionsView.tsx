@@ -1,47 +1,13 @@
-import { httpClient } from '@/core/api/axios.adapter';
 import { Stack, useRouter } from 'expo-router';
 import { ChevronRight, ClipboardList, Dumbbell } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-
-interface Prescription {
-  id: string;
-  patientId: string;
-  exerciseName: string;
-  description: string;
-  frequency: string;
-  mediaUrl?: string;
-  createdAt: string;
-}
+import { usePrescriptions } from '../hooks/usePrescriptions';
 
 export function PrescriptionsView() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  
-  const [exercises, setExercises] = useState<Prescription[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
-
-  useEffect(() => {
-    async function fetchPrescriptions() {
-      try {
-        setLoading(true);
-        const data = await httpClient.get<Prescription[]>('/prescriptions/single');
-        setExercises(data);
-      } catch (error) {
-        console.error('Error al obtener las prescripciones:', error);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    fetchPrescriptions();
-  }, []);
-
-  const totalExercises = exercises.length;
-  const latestDate = exercises.length > 0 
-    ? new Date(exercises[0].createdAt).toLocaleDateString() 
-    : 'Sin fecha';
+  const { exercises, loading, totalExercises, latestDate } = usePrescriptions();
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
