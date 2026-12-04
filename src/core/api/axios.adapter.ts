@@ -18,17 +18,25 @@ export class AxiosAdapter implements HttpClientPort {
   }
 
   private initializeInterceptors() {
-    this.axiosInstance.interceptors.request.use(
-      async (config) => {
-        const token = await SecureStore.getItemAsync("access_token");
-        if (token && config.headers) {
-          config.headers.Authorization = `Bearer ${token}`;
-        }
-        return config;
-      },
-      (error) => Promise.reject(error),
-    );
-  }
+  this.axiosInstance.interceptors.request.use(
+    async (config) => {
+      const token = await SecureStore.getItemAsync("access_token");
+
+      console.log("[API] URL:", config.baseURL, config.url);
+      console.log("[API] Token encontrado:", !!token);
+
+      if (token && config.headers) {
+        config.headers.Authorization = `Bearer ${token}`;
+        console.log("[API] Authorization configurado: true");
+      } else {
+        console.log("[API] Authorization configurado: false");
+      }
+
+      return config;
+    },
+    (error) => Promise.reject(error),
+  );
+}
 
   async get<T>(url: string, config?: AxiosRequestConfig): Promise<T> {
     const { data } = await this.axiosInstance.get<T>(url, config);

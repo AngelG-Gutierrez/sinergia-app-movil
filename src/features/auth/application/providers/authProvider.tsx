@@ -12,6 +12,7 @@ type AuthContextType = {
   user: UserEntity | null;
   loaded: boolean;
   setUser: (user: UserEntity | null) => void;
+  updateUser: (user: UserEntity) => Promise<void>;
   setSession: (token: string, user: UserEntity) => Promise<void>;
   signOut: () => Promise<void>;
   checkLogued: () => Promise<boolean>;
@@ -20,9 +21,10 @@ type AuthContextType = {
 const AuthContext = createContext<AuthContextType>({
   user: null,
   loaded: false,
-  setUser: () => { },
-  setSession: async () => { },
-  signOut: async () => { },
+  setUser: () => {},
+  updateUser: async () => {},
+  setSession: async () => {},
+  signOut: async () => {},
   checkLogued: async () => false,
 });
 
@@ -63,6 +65,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     setUser(userData);
   };
 
+  const updateUser = async (userData: UserEntity) => {
+    await SecureStore.setItemAsync(
+      USER_KEY,
+      JSON.stringify(userData)
+    );
+
+    setUser(userData);
+  };
+
   // Cierra sesión limpiando SecureStore, el estado y la caché de TanStack Query
 
   const signOut = async () => {
@@ -95,7 +106,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
 
   return (
     <AuthContext.Provider
-      value={{ user, loaded, setUser, setSession, signOut, checkLogued }}
+      value={{ user, loaded, setUser,  updateUser, setSession, signOut, checkLogued }}
     >
       {children}
     </AuthContext.Provider>
