@@ -4,6 +4,7 @@ export interface Prescription {
   exerciseName: string;
   description: string;
   frequency: string;
+  series?: string | null;
   duration?: string | null;
   equipment?: string | null;
   mediaUrl?: string | null;
@@ -63,12 +64,19 @@ export interface MedicalRecordDetail {
 export interface ExerciseCatalogItem {
   exerciseId: string;
   name: string;
+  nameEs?: string;
+  descriptionEs?: string;
   gifUrl: string;
   targetMuscles: string[];
+  targetMusclesEs?: string[];
   bodyParts: string[];
+  bodyPartsEs?: string[];
   equipments: string[];
+  equipmentsEs?: string[];
   secondaryMuscles?: string[];
+  secondaryMusclesEs?: string[];
   instructions?: string[];
+  instructionsEs?: string[];
 }
 
 export interface SelectedExercise {

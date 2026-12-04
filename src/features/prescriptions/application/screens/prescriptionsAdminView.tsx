@@ -9,7 +9,7 @@ import {
   ShieldUser,
   User,
   X,
-} from 'lucide-react-native';
+} from "lucide-react-native";
 import {
   ActivityIndicator,
   Image,
@@ -21,10 +21,13 @@ import {
   TextInput,
   TouchableOpacity,
   View,
-} from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { formatPrescriptionDate } from '../../domain/utils/prescription-date.util';
-import { usePrescriptionsAdmin } from '../hooks/usePrescriptionsAdmin';
+} from "react-native";
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
+import { formatPrescriptionDate } from "../../domain/utils/prescription-date.util";
+import { usePrescriptionsAdmin } from "../hooks/usePrescriptionsAdmin";
 
 export function PrescriptionsAdminView() {
   const insets = useSafeAreaInsets();
@@ -76,7 +79,7 @@ export function PrescriptionsAdminView() {
   } = usePrescriptionsAdmin();
 
   return (
-    <SafeAreaView style={styles.container} edges={['left', 'right']}>
+    <SafeAreaView style={styles.container} edges={["left", "right"]}>
       <StatusBar barStyle="dark-content" backgroundColor="#CBE5FF" />
 
       {/* Modal de alertas */}
@@ -89,9 +92,7 @@ export function PrescriptionsAdminView() {
         <View style={styles.overlay}>
           <View style={styles.alertCard}>
             <Text style={styles.modalTitle}>{alertConfig.title}</Text>
-            <Text style={styles.modalDescription}>
-              {alertConfig.message}
-            </Text>
+            <Text style={styles.modalDescription}>{alertConfig.message}</Text>
             <TouchableOpacity style={styles.primaryButton} onPress={hideAlert}>
               <Text style={styles.primaryButtonText}>Aceptar</Text>
             </TouchableOpacity>
@@ -110,7 +111,9 @@ export function PrescriptionsAdminView() {
           <View style={styles.largeModal}>
             <View style={styles.modalHeader}>
               <View>
-                <Text style={styles.modalTitle}>Pacientes con prescripciones</Text>
+                <Text style={styles.modalTitle}>
+                  Pacientes con prescripciones
+                </Text>
                 <Text style={styles.modalSubtitle}>
                   Selecciona un paciente para editar sus ejercicios
                 </Text>
@@ -139,9 +142,7 @@ export function PrescriptionsAdminView() {
 
                     <View style={{ flex: 1 }}>
                       <Text style={styles.patientName}>{patient.name}</Text>
-                      <Text style={styles.patientId}>
-                        ID: {patient.id}
-                      </Text>
+                      <Text style={styles.patientId}>ID: {patient.id}</Text>
                     </View>
 
                     <ChevronRight color="#2B7A9E" size={22} />
@@ -152,10 +153,7 @@ export function PrescriptionsAdminView() {
                   </Text>
 
                   {patient.prescriptions.map((prescription) => (
-                    <Text
-                      key={prescription.id}
-                      style={styles.exerciseListItem}
-                    >
+                    <Text key={prescription.id} style={styles.exerciseListItem}>
                       • {prescription.exerciseName}
                     </Text>
                   ))}
@@ -238,8 +236,8 @@ export function PrescriptionsAdminView() {
                   <HeartPulse color="#FFFFFF" size={19} />
                   <Text style={styles.medicalRecordButtonText}>
                     {patientDetails.hasMedicalRecord
-                      ? 'Ver expediente médico'
-                      : 'No cuenta con expediente médico'}
+                      ? "Ver expediente médico"
+                      : "No cuenta con expediente médico"}
                   </Text>
                 </TouchableOpacity>
 
@@ -280,7 +278,8 @@ export function PrescriptionsAdminView() {
                         ) : null}
 
                         <Text style={styles.prescriptionFrequency}>
-                          Material: {prescription.equipment || 'No especificado'}
+                          Material:{" "}
+                          {prescription.equipment || "No especificado"}
                         </Text>
                       </View>
 
@@ -353,12 +352,14 @@ export function PrescriptionsAdminView() {
                   styles.filterChip,
                   !selectedBodyPart && styles.filterChipActive,
                 ]}
-                onPress={() => handleSelectBodyPart('')}
+                onPress={() => handleSelectBodyPart("")}
               >
-                <Text style={[
-                  styles.filterChipText,
-                  !selectedBodyPart && styles.filterChipTextActive,
-                ]}>
+                <Text
+                  style={[
+                    styles.filterChipText,
+                    !selectedBodyPart && styles.filterChipTextActive,
+                  ]}
+                >
                   Todas
                 </Text>
               </TouchableOpacity>
@@ -372,10 +373,12 @@ export function PrescriptionsAdminView() {
                   ]}
                   onPress={() => handleSelectBodyPart(part)}
                 >
-                  <Text style={[
-                    styles.filterChipText,
-                    selectedBodyPart === part && styles.filterChipTextActive,
-                  ]}>
+                  <Text
+                    style={[
+                      styles.filterChipText,
+                      selectedBodyPart === part && styles.filterChipTextActive,
+                    ]}
+                  >
                     {part}
                   </Text>
                 </TouchableOpacity>
@@ -393,12 +396,14 @@ export function PrescriptionsAdminView() {
                   styles.filterChip,
                   !selectedEquipment && styles.filterChipActive,
                 ]}
-                onPress={() => handleSelectEquipment('')}
+                onPress={() => handleSelectEquipment("")}
               >
-                <Text style={[
-                  styles.filterChipText,
-                  !selectedEquipment && styles.filterChipTextActive,
-                ]}>
+                <Text
+                  style={[
+                    styles.filterChipText,
+                    !selectedEquipment && styles.filterChipTextActive,
+                  ]}
+                >
                   Todos
                 </Text>
               </TouchableOpacity>
@@ -412,10 +417,13 @@ export function PrescriptionsAdminView() {
                   ]}
                   onPress={() => handleSelectEquipment(equipment)}
                 >
-                  <Text style={[
-                    styles.filterChipText,
-                    selectedEquipment === equipment && styles.filterChipTextActive,
-                  ]}>
+                  <Text
+                    style={[
+                      styles.filterChipText,
+                      selectedEquipment === equipment &&
+                        styles.filterChipTextActive,
+                    ]}
+                  >
                     {equipment}
                   </Text>
                 </TouchableOpacity>
@@ -469,23 +477,20 @@ export function PrescriptionsAdminView() {
                 />
 
                 <Text style={styles.detailExerciseName}>
-                  {selectedExercise.name}
+                  {selectedExercise.nameEs}
                 </Text>
 
-                <Text style={styles.detailSectionTitle}>
-                  Equipo utilizado
-                </Text>
+                <Text style={styles.detailSectionTitle}>Equipo utilizado</Text>
                 <Text style={styles.detailDescription}>
-                  {selectedExercise.equipments?.join(', ') || 'No especificado'}
+                  {selectedExercise.equipmentsEs?.join(", ") ||
+                    "No especificado"}
                 </Text>
 
-                <Text style={styles.detailSectionTitle}>
-                  Instrucciones
-                </Text>
+                <Text style={styles.detailSectionTitle}>Instrucciones</Text>
 
-                {(selectedExercise.instructions || []).map((step, index) => (
+                {(selectedExercise.instructionsEs || []).map((step, index) => (
                   <Text key={index} style={styles.instructionText}>
-                    {index + 1}. {step.replace(/^Step:\d+\s*/i, '')}
+                    {index + 1}. {step.replace(/^Step:\d+\s*/i, "")}
                   </Text>
                 ))}
 
@@ -520,27 +525,27 @@ export function PrescriptionsAdminView() {
         <View
           style={{
             flex: 1,
-            backgroundColor: 'rgba(0,0,0,0.5)',
-            justifyContent: 'center',
-            alignItems: 'center',
+            backgroundColor: "rgba(0,0,0,0.5)",
+            justifyContent: "center",
+            alignItems: "center",
             padding: 20,
           }}
         >
           <View
             style={{
-              backgroundColor: '#FFFFFF',
+              backgroundColor: "#FFFFFF",
               borderRadius: 20,
               padding: 20,
-              width: '100%',
-              maxHeight: '80%',
+              width: "100%",
+              maxHeight: "80%",
             }}
           >
             {/* Encabezado */}
             <View
               style={{
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                alignItems: 'center',
+                flexDirection: "row",
+                justifyContent: "space-between",
+                alignItems: "center",
                 marginBottom: 18,
               }}
             >
@@ -548,8 +553,8 @@ export function PrescriptionsAdminView() {
                 <Text
                   style={{
                     fontSize: 19,
-                    fontWeight: 'bold',
-                    color: '#111827',
+                    fontWeight: "bold",
+                    color: "#111827",
                   }}
                 >
                   Expediente médico
@@ -558,7 +563,7 @@ export function PrescriptionsAdminView() {
                 <Text
                   style={{
                     fontSize: 12,
-                    color: '#6B7280',
+                    color: "#6B7280",
                     marginTop: 4,
                   }}
                 >
@@ -579,8 +584,8 @@ export function PrescriptionsAdminView() {
                 <Text
                   style={{
                     fontSize: 12,
-                    fontWeight: 'bold',
-                    color: '#2B7A9E',
+                    fontWeight: "bold",
+                    color: "#2B7A9E",
                     marginBottom: 5,
                   }}
                 >
@@ -590,19 +595,20 @@ export function PrescriptionsAdminView() {
                 <Text
                   style={{
                     fontSize: 14,
-                    color: '#374151',
+                    color: "#374151",
                     lineHeight: 21,
                     marginBottom: 16,
                   }}
                 >
-                  {selectedMedicalRecord.diagnosis || 'Sin información registrada.'}
+                  {selectedMedicalRecord.diagnosis ||
+                    "Sin información registrada."}
                 </Text>
 
                 <Text
                   style={{
                     fontSize: 12,
-                    fontWeight: 'bold',
-                    color: '#2B7A9E',
+                    fontWeight: "bold",
+                    color: "#2B7A9E",
                     marginBottom: 5,
                   }}
                 >
@@ -612,19 +618,20 @@ export function PrescriptionsAdminView() {
                 <Text
                   style={{
                     fontSize: 14,
-                    color: '#374151',
+                    color: "#374151",
                     lineHeight: 21,
                     marginBottom: 16,
                   }}
                 >
-                  {selectedMedicalRecord.history || 'Sin información registrada.'}
+                  {selectedMedicalRecord.history ||
+                    "Sin información registrada."}
                 </Text>
 
                 <Text
                   style={{
                     fontSize: 12,
-                    fontWeight: 'bold',
-                    color: '#2B7A9E',
+                    fontWeight: "bold",
+                    color: "#2B7A9E",
                     marginBottom: 5,
                   }}
                 >
@@ -634,22 +641,23 @@ export function PrescriptionsAdminView() {
                 <Text
                   style={{
                     fontSize: 14,
-                    color: '#374151',
+                    color: "#374151",
                     lineHeight: 21,
                     marginBottom: 16,
                   }}
                 >
-                  {selectedMedicalRecord.evolution || 'Sin información registrada.'}
+                  {selectedMedicalRecord.evolution ||
+                    "Sin información registrada."}
                 </Text>
 
                 <Text
                   style={{
                     fontSize: 11,
-                    color: '#9CA3AF',
+                    color: "#9CA3AF",
                     marginTop: 5,
                   }}
                 >
-                  Fecha de registro:{' '}
+                  Fecha de registro:{" "}
                   {formatPrescriptionDate(selectedMedicalRecord.createdAt)}
                 </Text>
               </ScrollView>
@@ -681,12 +689,17 @@ export function PrescriptionsAdminView() {
           <View style={styles.sectionHeader}>
             <View style={styles.sectionTitleContainer}>
               <ShieldUser color="#111827" size={22} />
-              <Text style={styles.sectionTitle}>Pacientes con prescripciones</Text>
+              <Text style={styles.sectionTitle}>
+                Pacientes con prescripciones
+              </Text>
             </View>
 
             {patients.length > 5 && (
               <TouchableOpacity onPress={() => setShowAllPatients(true)}>
-                <Text style={styles.seeAllText}>Ver todos {'>'}{'>'}</Text>
+                <Text style={styles.seeAllText}>
+                  Ver todos {">"}
+                  {">"}
+                </Text>
               </TouchableOpacity>
             )}
           </View>
@@ -770,7 +783,7 @@ export function PrescriptionsAdminView() {
             onChangeText={handleSearch}
           />
           {searchQuery.length > 0 && (
-            <TouchableOpacity onPress={() => handleSearch('')}>
+            <TouchableOpacity onPress={() => handleSearch("")}>
               <X color="#6B7280" size={18} />
             </TouchableOpacity>
           )}
@@ -783,15 +796,14 @@ export function PrescriptionsAdminView() {
           ]}
           onPress={() => setShowFilters(true)}
         >
-          <Filter
-            color={hasActiveFilters ? '#FFFFFF' : '#374151'}
-            size={17}
-          />
-          <Text style={[
-            styles.filterButtonText,
-            hasActiveFilters && styles.filterButtonTextActive,
-          ]}>
-            Filtros {hasActiveFilters ? '(activos)' : ''}
+          <Filter color={hasActiveFilters ? "#FFFFFF" : "#374151"} size={17} />
+          <Text
+            style={[
+              styles.filterButtonText,
+              hasActiveFilters && styles.filterButtonTextActive,
+            ]}
+          >
+            Filtros {hasActiveFilters ? "(activos)" : ""}
           </Text>
         </TouchableOpacity>
 
@@ -825,9 +837,7 @@ export function PrescriptionsAdminView() {
         ) : paginatedExercises.length === 0 ? (
           <View style={styles.emptyCatalog}>
             <Search color="#2B7A9E" size={38} />
-            <Text style={styles.emptyTitle}>
-              No encontramos ejercicios
-            </Text>
+            <Text style={styles.emptyTitle}>No encontramos ejercicios</Text>
             <Text style={styles.emptyText}>
               Prueba con otro nombre o modifica los filtros.
             </Text>
@@ -847,7 +857,7 @@ export function PrescriptionsAdminView() {
                   resizeMode="contain"
                 />
                 <Text style={styles.exerciseName} numberOfLines={2}>
-                  {exercise.name}
+                  {exercise.nameEs}
                 </Text>
               </TouchableOpacity>
             ))}
@@ -896,7 +906,7 @@ export function PrescriptionsAdminView() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#CBE5FF',
+    backgroundColor: "#CBE5FF",
   },
   scrollContent: {
     paddingHorizontal: 18,
@@ -904,14 +914,14 @@ const styles = StyleSheet.create({
   },
   line: {
     backgroundColor: "#000000",
-    width: '100%',
+    width: "100%",
     height: 1,
     marginBottom: 15,
-    marginTop: 5
+    marginTop: 5,
   },
   introRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 10,
     marginBottom: 12,
     marginTop: -10,
@@ -920,26 +930,26 @@ const styles = StyleSheet.create({
     width: 43,
     height: 43,
     borderRadius: 12,
-    backgroundColor: '#E5EFF7',
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: "#E5EFF7",
+    alignItems: "center",
+    justifyContent: "center",
   },
   introText: {
     fontSize: 13,
-    display: 'flex',
-    color: '#374151',
+    display: "flex",
+    color: "#374151",
     lineHeight: 18,
   },
   createCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: "#FFFFFF",
     borderRadius: 14,
     padding: 12,
     marginBottom: 14,
     elevation: 2,
   },
   createCardTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 10,
     marginBottom: 9,
   },
@@ -947,114 +957,114 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 10,
-    backgroundColor: '#CBE5FF',
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: "#CBE5FF",
+    alignItems: "center",
+    justifyContent: "center",
   },
   createCardTitle: {
     fontSize: 14,
-    fontWeight: 'bold',
-    color: '#111827',
+    fontWeight: "bold",
+    color: "#111827",
   },
   createCardSubtitle: {
     fontSize: 12,
-    color: '#4B5563',
+    color: "#4B5563",
     marginTop: 2,
   },
   createButton: {
-    backgroundColor: '#2B7A9E',
+    backgroundColor: "#2B7A9E",
     height: 34,
     borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-    display: 'flex',
-    flexDirection: 'row',
+    alignItems: "center",
+    justifyContent: "center",
+    display: "flex",
+    flexDirection: "row",
     gap: 6,
   },
   createButtonText: {
-    color: '#FFFFFF',
+    color: "#FFFFFF",
     fontSize: 13,
-    fontWeight: 'bold',
-    display: 'flex',
-    alignItems: 'center',
+    fontWeight: "bold",
+    display: "flex",
+    alignItems: "center",
     gap: 6,
-    justifyContent: 'center',
+    justifyContent: "center",
   },
   recentCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: "#FFFFFF",
     borderRadius: 14,
     padding: 12,
     marginBottom: 14,
     elevation: 2,
   },
   sectionHeader: {
-    flexDirection: 'column',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "column",
+    justifyContent: "space-between",
+    alignItems: "center",
     marginBottom: 9,
     gap: 5,
   },
   sectionTitleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 6,
   },
   sectionTitle: {
     fontSize: 14,
-    fontWeight: 'bold',
-    color: '#111827',
+    fontWeight: "bold",
+    color: "#111827",
   },
   seeAllText: {
     fontSize: 12,
-    color: '#2B7A9E',
-    fontWeight: 'bold',
+    color: "#2B7A9E",
+    fontWeight: "bold",
   },
   inlineLoading: {
     paddingVertical: 16,
-    alignItems: 'center',
+    alignItems: "center",
     gap: 7,
   },
   inlineLoadingText: {
     fontSize: 13,
-    color: '#4B5563',
+    color: "#4B5563",
   },
   emptyRecentText: {
-    color: '#6B7280',
+    color: "#6B7280",
     fontSize: 12,
     paddingVertical: 9,
-    textAlign: 'center',
+    textAlign: "center",
   },
   recentPatient: {
-    backgroundColor: '#EDF4F6',
+    backgroundColor: "#EDF4F6",
     borderRadius: 10,
     padding: 8,
     marginTop: 6,
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
   },
   recentPatientInfo: {
     flex: 1,
     gap: 3,
   },
   recentPatientId: {
-    backgroundColor: '#70E8C1',
-    color: '#064E3B',
+    backgroundColor: "#70E8C1",
+    color: "#064E3B",
     fontSize: 11,
-    fontWeight: 'bold',
-    alignSelf: 'flex-start',
+    fontWeight: "bold",
+    alignSelf: "flex-start",
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 5,
-    maxWidth: '100%',
+    maxWidth: "100%",
     marginBottom: 4,
   },
   recentPatientName: {
-    color: '#111827',
+    color: "#111827",
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: "600",
   },
   recentPatientExercises: {
-    color: '#6B7280',
+    color: "#6B7280",
     fontSize: 12,
     marginTop: 2,
   },
@@ -1062,98 +1072,98 @@ const styles = StyleSheet.create({
     width: 30,
     height: 30,
     borderRadius: 15,
-    backgroundColor: '#2B7A9E',
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: "#2B7A9E",
+    alignItems: "center",
+    justifyContent: "center",
     marginLeft: 8,
   },
   searchContainer: {
     height: 43,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: "#F3F4F6",
     borderRadius: 10,
     paddingHorizontal: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 8,
     marginBottom: 8,
   },
   searchInput: {
     flex: 1,
     fontSize: 13,
-    color: '#111827',
+    color: "#111827",
   },
   filterButton: {
-    alignSelf: 'flex-start',
-    backgroundColor: '#FFFFFF',
+    alignSelf: "flex-start",
+    backgroundColor: "#FFFFFF",
     borderRadius: 9,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 6,
     marginBottom: 10,
   },
   filterButtonActive: {
-    backgroundColor: '#2B7A9E',
+    backgroundColor: "#2B7A9E",
   },
   filterButtonText: {
-    color: '#374151',
+    color: "#374151",
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: "600",
   },
   filterButtonTextActive: {
-    color: '#FFFFFF',
+    color: "#FFFFFF",
   },
   catalogHeader: {
     marginBottom: 10,
   },
   catalogTitle: {
     fontSize: 16,
-    fontWeight: 'bold',
-    color: '#111827',
-    marginBottom: 10
+    fontWeight: "bold",
+    color: "#111827",
+    marginBottom: 10,
   },
   catalogSubtitle: {
-    color: '#64748B',
+    color: "#64748B",
     fontSize: 12,
   },
   catalogLoading: {
     paddingVertical: 45,
-    alignItems: 'center',
+    alignItems: "center",
     gap: 12,
   },
   exerciseGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
     rowGap: 12,
   },
   exerciseCard: {
-    width: '48.5%',
-    backgroundColor: '#FFFFFF',
+    width: "48.5%",
+    backgroundColor: "#FFFFFF",
     borderRadius: 15,
-    overflow: 'hidden',
+    overflow: "hidden",
     paddingBottom: 10,
     elevation: 2,
   },
   exerciseImage: {
-    width: '100%',
+    width: "100%",
     height: 145,
-    backgroundColor: '#E5E7EB',
+    backgroundColor: "#E5E7EB",
   },
   exerciseName: {
-    color: '#111827',
+    color: "#111827",
     fontSize: 12,
-    fontWeight: 'bold',
-    textAlign: 'center',
+    fontWeight: "bold",
+    textAlign: "center",
     paddingHorizontal: 8,
     paddingTop: 9,
     minHeight: 42,
   },
   pagination: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
     gap: 18,
     marginTop: 20,
   },
@@ -1161,90 +1171,90 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#2B7A9E',
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: "#2B7A9E",
+    alignItems: "center",
+    justifyContent: "center",
   },
   pageArrowDisabled: {
     opacity: 0.35,
   },
   pageText: {
-    color: '#111827',
+    color: "#111827",
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: "600",
   },
   attribution: {
-    color: '#64748B',
+    color: "#64748B",
     fontSize: 9,
-    textAlign: 'center',
+    textAlign: "center",
     marginTop: 22,
   },
   emptyCatalog: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: "#FFFFFF",
     borderRadius: 16,
     padding: 25,
-    alignItems: 'center',
+    alignItems: "center",
     gap: 10,
   },
   emptyTitle: {
-    color: '#111827',
+    color: "#111827",
     fontSize: 15,
-    fontWeight: 'bold',
+    fontWeight: "bold",
   },
   emptyText: {
-    color: '#6B7280',
+    color: "#6B7280",
     fontSize: 12,
-    textAlign: 'center',
+    textAlign: "center",
     lineHeight: 18,
   },
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.48)',
-    justifyContent: 'center',
-    alignItems: 'center',
+    backgroundColor: "rgba(0,0,0,0.48)",
+    justifyContent: "center",
+    alignItems: "center",
     padding: 18,
   },
   alertCard: {
-    width: '100%',
-    backgroundColor: '#FFFFFF',
+    width: "100%",
+    backgroundColor: "#FFFFFF",
     borderRadius: 18,
     padding: 22,
-    alignItems: 'center',
+    alignItems: "center",
   },
   largeModal: {
-    width: '100%',
-    maxHeight: '85%',
-    backgroundColor: '#FFFFFF',
+    width: "100%",
+    maxHeight: "85%",
+    backgroundColor: "#FFFFFF",
     borderRadius: 20,
     padding: 17,
   },
   detailModal: {
-    width: '100%',
-    maxHeight: '88%',
-    backgroundColor: '#FFFFFF',
+    width: "100%",
+    maxHeight: "88%",
+    backgroundColor: "#FFFFFF",
     borderRadius: 20,
     padding: 17,
   },
   filterModal: {
-    width: '100%',
-    backgroundColor: '#FFFFFF',
+    width: "100%",
+    backgroundColor: "#FFFFFF",
     borderRadius: 20,
     padding: 18,
   },
   modalHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     marginBottom: 15,
     gap: 10,
   },
   modalTitle: {
-    color: '#111827',
+    color: "#111827",
     fontSize: 17,
-    fontWeight: 'bold',
+    fontWeight: "bold",
   },
   modalSubtitle: {
-    color: '#6B7280',
+    color: "#6B7280",
     fontSize: 11,
     marginTop: 3,
   },
@@ -1252,74 +1262,74 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: '#F3F4F6',
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: "#F3F4F6",
+    alignItems: "center",
+    justifyContent: "center",
   },
   modalDescription: {
-    color: '#4B5563',
+    color: "#4B5563",
     fontSize: 13,
-    textAlign: 'center',
+    textAlign: "center",
     lineHeight: 19,
     marginVertical: 15,
   },
   primaryButton: {
-    backgroundColor: '#2B7A9E',
+    backgroundColor: "#2B7A9E",
     borderRadius: 11,
     paddingHorizontal: 18,
     paddingVertical: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   primaryButtonText: {
-    color: '#FFFFFF',
-    fontWeight: 'bold',
+    color: "#FFFFFF",
+    fontWeight: "bold",
     fontSize: 13,
   },
   patientModalCard: {
-    backgroundColor: '#F3F7F9',
+    backgroundColor: "#F3F7F9",
     borderRadius: 13,
     padding: 12,
     marginBottom: 10,
   },
   patientModalHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 9,
   },
   patientAvatar: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#CBE5FF',
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: "#CBE5FF",
+    alignItems: "center",
+    justifyContent: "center",
   },
   patientName: {
-    color: '#111827',
+    color: "#111827",
     fontSize: 13,
-    fontWeight: 'bold',
+    fontWeight: "bold",
   },
   patientId: {
-    color: '#64748B',
+    color: "#64748B",
     fontSize: 10,
     marginTop: 2,
   },
   exerciseListLabel: {
-    color: '#2B7A9E',
+    color: "#2B7A9E",
     fontSize: 11,
-    fontWeight: 'bold',
+    fontWeight: "bold",
     marginTop: 12,
     marginBottom: 4,
   },
   exerciseListItem: {
-    color: '#374151',
+    color: "#374151",
     fontSize: 11,
     marginTop: 3,
   },
   filterLabel: {
-    color: '#111827',
-    fontWeight: 'bold',
+    color: "#111827",
+    fontWeight: "bold",
     fontSize: 13,
     marginTop: 10,
     marginBottom: 7,
@@ -1329,200 +1339,200 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
   },
   filterChip: {
-    backgroundColor: '#F3F4F6',
+    backgroundColor: "#F3F4F6",
     borderRadius: 20,
     paddingHorizontal: 12,
     paddingVertical: 8,
   },
   filterChipActive: {
-    backgroundColor: '#2B7A9E',
+    backgroundColor: "#2B7A9E",
   },
   filterChipText: {
-    color: '#374151',
+    color: "#374151",
     fontSize: 11,
   },
   filterChipTextActive: {
-    color: '#FFFFFF',
-    fontWeight: 'bold',
+    color: "#FFFFFF",
+    fontWeight: "bold",
   },
   filterActions: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: 10,
     marginTop: 20,
   },
   secondaryButton: {
     flex: 1,
-    backgroundColor: '#E5E7EB',
+    backgroundColor: "#E5E7EB",
     borderRadius: 11,
     paddingVertical: 12,
-    alignItems: 'center',
+    alignItems: "center",
   },
   secondaryButtonText: {
-    color: '#374151',
+    color: "#374151",
     fontSize: 13,
-    fontWeight: 'bold',
+    fontWeight: "bold",
   },
   detailGif: {
-    width: '100%',
+    width: "100%",
     height: 210,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: "#F3F4F6",
     borderRadius: 13,
     marginBottom: 12,
   },
   detailExerciseName: {
-    color: '#111827',
+    color: "#111827",
     fontSize: 19,
-    fontWeight: 'bold',
-    textTransform: 'capitalize',
+    fontWeight: "bold",
+    textTransform: "capitalize",
   },
   detailCategory: {
-    color: '#2B7A9E',
+    color: "#2B7A9E",
     fontSize: 12,
     marginTop: 4,
-    textTransform: 'capitalize',
+    textTransform: "capitalize",
   },
   detailSectionTitle: {
-    color: '#111827',
-    fontWeight: 'bold',
+    color: "#111827",
+    fontWeight: "bold",
     fontSize: 13,
     marginTop: 15,
     marginBottom: 4,
   },
   detailDescription: {
-    color: '#4B5563',
+    color: "#4B5563",
     fontSize: 12,
     lineHeight: 18,
   },
   instructionText: {
-    color: '#4B5563',
+    color: "#4B5563",
     fontSize: 12,
     lineHeight: 19,
     marginTop: 5,
   },
   assignHint: {
-    backgroundColor: '#EAF5FA',
+    backgroundColor: "#EAF5FA",
     borderRadius: 12,
     padding: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 9,
     marginTop: 18,
     marginBottom: 12,
   },
   assignHintText: {
     flex: 1,
-    color: '#1F2937',
+    color: "#1F2937",
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: "600",
     lineHeight: 17,
   },
   patientInfoCard: {
-    backgroundColor: '#F3F7F9',
+    backgroundColor: "#F3F7F9",
     borderRadius: 13,
     padding: 13,
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 11,
     marginBottom: 12,
   },
 
   patientAge: {
-    color: '#374151',
+    color: "#374151",
     fontSize: 11,
     marginTop: 4,
   },
 
   medicalRecordButton: {
-    backgroundColor: '#2B7A9E',
+    backgroundColor: "#2B7A9E",
     borderRadius: 10,
     padding: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
     gap: 8,
     marginBottom: 20,
   },
 
   medicalRecordButtonDisabled: {
-    backgroundColor: '#9CA3AF',
+    backgroundColor: "#9CA3AF",
   },
 
   medicalRecordButtonText: {
-    color: '#FFFFFF',
+    color: "#FFFFFF",
     fontSize: 12,
-    fontWeight: 'bold',
+    fontWeight: "bold",
   },
 
   patientExercisesHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     marginBottom: 10,
   },
 
   patientExercisesTitle: {
-    color: '#111827',
+    color: "#111827",
     fontSize: 14,
-    fontWeight: 'bold',
+    fontWeight: "bold",
   },
 
   patientExercisesCount: {
-    color: '#2B7A9E',
+    color: "#2B7A9E",
     fontSize: 12,
-    fontWeight: 'bold',
+    fontWeight: "bold",
   },
 
   prescriptionDetailCard: {
-    backgroundColor: '#F3F7F9',
+    backgroundColor: "#F3F7F9",
     borderRadius: 12,
     padding: 12,
     marginBottom: 9,
   },
 
   prescriptionExerciseName: {
-    color: '#111827',
+    color: "#111827",
     fontSize: 13,
-    fontWeight: 'bold',
-    textTransform: 'capitalize',
+    fontWeight: "bold",
+    textTransform: "capitalize",
   },
 
   prescriptionFrequency: {
-    color: '#64748B',
+    color: "#64748B",
     fontSize: 11,
     marginTop: 4,
   },
 
   prescriptionActions: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: 8,
     marginTop: 12,
   },
 
   editPrescriptionButton: {
     flex: 1,
-    backgroundColor: '#2B7A9E',
+    backgroundColor: "#2B7A9E",
     borderRadius: 8,
     paddingVertical: 9,
-    alignItems: 'center',
+    alignItems: "center",
   },
 
   editPrescriptionButtonText: {
-    color: '#FFFFFF',
+    color: "#FFFFFF",
     fontSize: 11,
-    fontWeight: 'bold',
+    fontWeight: "bold",
   },
 
   deletePrescriptionButton: {
     flex: 1,
-    backgroundColor: '#FEE2E2',
+    backgroundColor: "#FEE2E2",
     borderRadius: 8,
     paddingVertical: 9,
-    alignItems: 'center',
+    alignItems: "center",
   },
 
   deletePrescriptionButtonText: {
-    color: '#B91C1C',
+    color: "#B91C1C",
     fontSize: 11,
-    fontWeight: 'bold',
+    fontWeight: "bold",
   },
 });

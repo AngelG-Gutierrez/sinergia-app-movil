@@ -1,6 +1,6 @@
-import { httpClient } from '@/core/api/axios.adapter';
-import * as SecureStore from 'expo-secure-store';
-import { PrescriptionsDatasource } from '../../domain/datasources/prescriptions.datasource';
+import { httpClient } from "@/core/api/axios.adapter";
+import * as SecureStore from "expo-secure-store";
+import { PrescriptionsDatasource } from "../../domain/datasources/prescriptions.datasource";
 import {
   ApiErrorResponse,
   CreatePrescriptionPayload,
@@ -11,12 +11,56 @@ import {
   PatientWithPrescriptions,
   Prescription,
   UpdatePrescriptionPayload,
-} from '../../domain/entities/prescriptions.entity';
+} from "../../domain/entities/prescriptions.entity";
 
-const API_EXERCISES = 'https://oss.exercisedb.dev/api/v1';
-const EXERCISE_API_PAGE_SIZE = 25;
+interface RawExerciseCatalogRecord {
+  exercise_id: string;
+  name: string;
+  name_es?: string;
+  description_es?: string;
+  gif_url?: string;
+  body_parts?: string[];
+  body_parts_es?: string[];
+  equipments?: string[];
+  equipments_es?: string[];
+  target_muscles?: string[];
+  target_muscles_es?: string[];
+  secondary_muscles?: string[];
+  secondary_muscles_es?: string[];
+  instructions?: string[];
+  instructions_es?: string[];
+}
 
-const parseApiResponse = async <T,>(
+const rawExerciseCatalog =
+  require("@/assets/exercises-catalog.json") as RawExerciseCatalogRecord[];
+
+const mapLocalCatalog = (
+  records: RawExerciseCatalogRecord[],
+): ExerciseCatalogItem[] => {
+  if (!Array.isArray(records)) return [];
+
+  return records
+    .filter((item) => Boolean(item?.exercise_id && item?.name))
+    .map((item) => ({
+      exerciseId: item.exercise_id,
+      name: item.name,
+      nameEs: item.name_es || item.name,
+      descriptionEs: item.description_es,
+      gifUrl: item.gif_url || "",
+      bodyParts: item.body_parts ?? [],
+      bodyPartsEs: item.body_parts_es ?? [],
+      equipments: item.equipments ?? [],
+      equipmentsEs: item.equipments_es ?? [],
+      targetMuscles: item.target_muscles ?? [],
+      targetMusclesEs: item.target_muscles_es ?? [],
+      secondaryMuscles: item.secondary_muscles ?? [],
+      secondaryMusclesEs: item.secondary_muscles_es ?? [],
+      instructions: item.instructions ?? [],
+      instructionsEs: item.instructions_es ?? [],
+    }));
+};
+
+const parseApiResponse = async <T>(
   response: Response,
 ): Promise<T | ApiErrorResponse> => {
   const responseText = await response.text();
@@ -30,32 +74,25 @@ const parseApiResponse = async <T,>(
 };
 
 const getApiErrorMessage = (message?: string | string[]) => {
-  if (Array.isArray(message)) return message.join('\n');
-  return message || 'Ocurrió un error inesperado.';
-};
-
-const getExerciseArray = (data: any): ExerciseCatalogItem[] => {
-  if (Array.isArray(data)) return data;
-  if (Array.isArray(data?.data)) return data.data;
-  if (Array.isArray(data?.exercises)) return data.exercises;
-  return [];
+  if (Array.isArray(message)) return message.join("\n");
+  return message || "Ocurrió un error inesperado.";
 };
 
 export class PrescriptionsDatasourceImpl implements PrescriptionsDatasource {
   private getBaseUrl(): string {
-    const baseUrl = process.env.EXPO_PUBLIC_API_URL?.trim().replace(/\/+$/, '');
-    if (!baseUrl) throw new Error('API_URL_NOT_CONFIGURED');
+    const baseUrl = process.env.EXPO_PUBLIC_API_URL?.trim().replace(/\/+$/, "");
+    if (!baseUrl) throw new Error("API_URL_NOT_CONFIGURED");
     return baseUrl;
   }
 
   private async getToken(): Promise<string> {
-    const token = await SecureStore.getItemAsync('access_token');
-    if (!token) throw new Error('SESSION_EXPIRED');
+    const token = await SecureStore.getItemAsync("access_token");
+    if (!token) throw new Error("SESSION_EXPIRED");
     return token;
   }
 
   async getSinglePrescriptions(): Promise<Prescription[]> {
-    return httpClient.get<Prescription[]>('/prescriptions/single');
+    return httpClient.get<Prescription[]>("/prescriptions/single");
   }
 
   async getPrescriptionById(id: string): Promise<Prescription> {
@@ -84,9 +121,9 @@ export class PrescriptionsDatasourceImpl implements PrescriptionsDatasource {
     const baseUrl = this.getBaseUrl();
 
     const response = await fetch(`${baseUrl}/prescriptions`, {
-      method: 'POST',
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify(payload),
@@ -98,16 +135,19 @@ export class PrescriptionsDatasourceImpl implements PrescriptionsDatasource {
     }
   }
 
-  async updatePrescription(id: string, payload: UpdatePrescriptionPayload): Promise<void> {
+  async updatePrescription(
+    id: string,
+    payload: UpdatePrescriptionPayload,
+  ): Promise<void> {
     const token = await this.getToken();
     const baseUrl = this.getBaseUrl();
 
     const response = await fetch(
       `${baseUrl}/prescriptions/${encodeURIComponent(id)}`,
       {
-        method: 'PATCH',
+        method: "PATCH",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(payload),
@@ -127,10 +167,10 @@ export class PrescriptionsDatasourceImpl implements PrescriptionsDatasource {
     const response = await fetch(
       `${baseUrl}/prescriptions/${encodeURIComponent(id)}`,
       {
-        method: 'DELETE',
+        method: "DELETE",
         headers: {
           Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
       },
     );
@@ -146,10 +186,10 @@ export class PrescriptionsDatasourceImpl implements PrescriptionsDatasource {
     const baseUrl = this.getBaseUrl();
 
     const response = await fetch(`${baseUrl}/prescriptions/admin`, {
-      method: 'GET',
+      method: "GET",
       headers: {
         Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
       },
     });
 
@@ -170,7 +210,7 @@ export class PrescriptionsDatasourceImpl implements PrescriptionsDatasource {
       {
         headers: {
           Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
       },
     );
@@ -192,7 +232,7 @@ export class PrescriptionsDatasourceImpl implements PrescriptionsDatasource {
       {
         headers: {
           Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
       },
     );
@@ -214,7 +254,7 @@ export class PrescriptionsDatasourceImpl implements PrescriptionsDatasource {
       {
         headers: {
           Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
       },
     );
@@ -231,78 +271,42 @@ export class PrescriptionsDatasourceImpl implements PrescriptionsDatasource {
     return result as PatientRecordSummary;
   }
 
-  async getMedicalRecordByPatientId(patientId: string): Promise<MedicalRecordDetail> {
+  async getMedicalRecordByPatientId(
+    patientId: string,
+  ): Promise<MedicalRecordDetail> {
     const token = await this.getToken();
     const baseUrl = this.getBaseUrl();
 
     const recordsResponse = await fetch(`${baseUrl}/create-medical-records`, {
       headers: {
         Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
       },
     });
 
-    const recordsResult = await parseApiResponse<MedicalRecordDetail[]>(recordsResponse);
+    const recordsResult =
+      await parseApiResponse<MedicalRecordDetail[]>(recordsResponse);
     if (!recordsResponse.ok) {
-      throw new Error(getApiErrorMessage((recordsResult as ApiErrorResponse).message));
+      throw new Error(
+        getApiErrorMessage((recordsResult as ApiErrorResponse).message),
+      );
     }
 
     if (!Array.isArray(recordsResult)) {
-      throw new Error('La respuesta de expedientes no tiene el formato esperado.');
+      throw new Error(
+        "La respuesta de expedientes no tiene el formato esperado.",
+      );
     }
 
     const record = recordsResult.find((item) => item.patientId === patientId);
     if (!record) {
-      throw new Error('EXPEDIENTE_NOT_FOUND');
+      throw new Error("EXPEDIENTE_NOT_FOUND");
     }
 
     return record;
   }
 
   async getExerciseCatalog(): Promise<ExerciseCatalogItem[]> {
-    let offset = 0;
-    let allExercises: ExerciseCatalogItem[] = [];
-    let hasMore = true;
-
-    while (hasMore) {
-      const response = await fetch(
-        `${API_EXERCISES}/exercises?limit=${EXERCISE_API_PAGE_SIZE}&offset=${offset}`,
-      );
-
-      const result = await parseApiResponse<ExerciseCatalogItem[]>(response);
-      if (!response.ok) {
-        throw new Error(
-          getApiErrorMessage((result as ApiErrorResponse).message),
-        );
-      }
-
-      const pageExercises = getExerciseArray(result);
-      if (pageExercises.length === 0) {
-        hasMore = false;
-        continue;
-      }
-
-      const existingIds = new Set(
-        allExercises.map((exercise) => exercise.exerciseId),
-      );
-
-      const newExercises = pageExercises.filter(
-        (exercise) => !existingIds.has(exercise.exerciseId),
-      );
-
-      if (newExercises.length === 0) {
-        hasMore = false;
-        continue;
-      }
-
-      allExercises = [...allExercises, ...newExercises];
-      offset += pageExercises.length;
-
-      if (pageExercises.length < EXERCISE_API_PAGE_SIZE) {
-        hasMore = false;
-      }
-    }
-
-    return allExercises;
+    return mapLocalCatalog(rawExerciseCatalog);
   }
 }

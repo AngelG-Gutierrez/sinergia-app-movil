@@ -1,16 +1,20 @@
-import { useRouter } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useRouter } from "expo-router";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ExerciseCatalogItem,
   MedicalRecordDetail,
   PatientRecordSummary,
   SelectedExercise,
-} from '../../domain/entities/prescriptions.entity';
-import { PrescriptionsDatasourceImpl } from '../../infraestructure/datasources/prescriptions.datasource.impl';
-import { PrescriptionsRepositoryImpl } from '../../infraestructure/repositories/prescriptions.repository.impl';
+} from "../../domain/entities/prescriptions.entity";
+import { prescriptionsRepository } from "../../infraestructure/di/prescriptions.di";
+import { useExerciseCatalog } from "./useExerciseCatalog";
 
-const prescriptionsDatasource = new PrescriptionsDatasourceImpl();
-const prescriptionsRepository = new PrescriptionsRepositoryImpl(prescriptionsDatasource);
+const normalizeForSearch = (value: string): string =>
+  value
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
 
 interface UseNewPrescriptionAdminParams {
   exerciseParam?: string;
@@ -30,30 +34,53 @@ export function useNewPrescriptionAdmin({
   onClearExerciseParam,
 }: UseNewPrescriptionAdminParams) {
   const router = useRouter();
-  const isEditingPrescription = mode === 'edit-exercise';
+  const isEditingPrescription = mode === "edit-exercise";
 
-  const [patientId, setPatientId] = useState('');
+  const [patientId, setPatientId] = useState("");
   const [patient, setPatient] = useState<PatientRecordSummary | null>(null);
   const [isPatientValidated, setIsPatientValidated] = useState(false);
 
-  const [selectedExercises, setSelectedExercises] = useState<SelectedExercise[]>([]);
-  const [catalog, setCatalog] = useState<ExerciseCatalogItem[]>([]);
-  const [catalogLoading, setCatalogLoading] = useState(false);
-  const [catalogError, setCatalogError] = useState('');
-  const [catalogSearch, setCatalogSearch] = useState('');
+  const [selectedExercises, setSelectedExercises] = useState<
+    SelectedExercise[]
+  >([]);
+  const [catalogSearch, setCatalogSearch] = useState("");
   const [showCatalog, setShowCatalog] = useState(false);
 
+  const {
+    data: catalog = [],
+    isLoading: catalogLoading,
+    error: catalogQueryError,
+    refetch: refetchCatalog,
+  } = useExerciseCatalog(true);
+
+  const catalogError = useMemo(() => {
+    if (catalogQueryError) {
+      return "No fue posible cargar los ejercicios. Inténtalo nuevamente.";
+    }
+    if (!catalogLoading && catalog.length === 0) {
+      return "No se encontraron ejercicios en el catálogo.";
+    }
+    return "";
+  }, [catalogQueryError, catalogLoading, catalog.length]);
+
+  const fetchCatalog = useCallback(() => {
+    void refetchCatalog();
+  }, [refetchCatalog]);
+
   const [isLoading, setIsLoading] = useState(false);
-  const [loadingMessage, setLoadingMessage] = useState('Procesando solicitud...');
+  const [loadingMessage, setLoadingMessage] = useState(
+    "Procesando solicitud...",
+  );
 
   const [showRecord, setShowRecord] = useState(false);
-  const [medicalRecord, setMedicalRecord] = useState<MedicalRecordDetail | null>(null);
+  const [medicalRecord, setMedicalRecord] =
+    useState<MedicalRecordDetail | null>(null);
   const [recordLoading, setRecordLoading] = useState(false);
 
   const [alertConfig, setAlertConfig] = useState({
     visible: false,
-    title: '',
-    message: '',
+    title: "",
+    message: "",
     onConfirm: () => {},
   });
 
@@ -72,7 +99,7 @@ export function useNewPrescriptionAdmin({
   };
 
   const resetForm = () => {
-    setPatientId('');
+    setPatientId("");
     setPatient(null);
     setIsPatientValidated(false);
     setSelectedExercises([]);
@@ -80,11 +107,11 @@ export function useNewPrescriptionAdmin({
     setMedicalRecord(null);
     setRecordLoading(false);
     setShowCatalog(false);
-    setCatalogSearch('');
+    setCatalogSearch("");
     setAlertConfig({
       visible: false,
-      title: '',
-      message: '',
+      title: "",
+      message: "",
       onConfirm: () => {},
     });
   };
@@ -99,17 +126,21 @@ export function useNewPrescriptionAdmin({
 
     const loadPrescriptionForEdit = async () => {
       setIsLoading(true);
-      setLoadingMessage('Cargando prescripción...');
+      setLoadingMessage("Cargando prescripción...");
 
       try {
-        const prescription = await prescriptionsRepository.getPrescriptionById(prescriptionId);
+        const prescription =
+          await prescriptionsRepository.getPrescriptionById(prescriptionId);
         const currentPatientId = prescription.patientId || patientIdParam;
 
         if (!currentPatientId) {
-          throw new Error('No se pudo identificar al paciente de esta prescripción.');
+          throw new Error(
+            "No se pudo identificar al paciente de esta prescripción.",
+          );
         }
 
-        const patientResult = await prescriptionsRepository.getPatientById(currentPatientId);
+        const patientResult =
+          await prescriptionsRepository.getPatientById(currentPatientId);
 
         setPatientId(currentPatientId);
         setPatient(patientResult);
@@ -119,21 +150,21 @@ export function useNewPrescriptionAdmin({
           {
             key: prescription.id,
             exerciseId: prescription.id,
-            exerciseName: prescription.exerciseName || '',
-            description: prescription.description || '',
-            mediaUrl: prescription.mediaUrl || '',
-            frequency: prescription.frequency || '',
-            duration: prescription.duration || '',
-            equipment: prescription.equipment || '',
+            exerciseName: prescription.exerciseName || "",
+            description: prescription.description || "",
+            mediaUrl: prescription.mediaUrl || "",
+            frequency: prescription.frequency || "",
+            duration: prescription.duration || "",
+            equipment: prescription.equipment || "",
           },
         ]);
       } catch (error) {
-        console.error('Error cargando prescripción para editar:', error);
+        console.error("Error cargando prescripción para editar:", error);
         showAlert(
-          'No fue posible cargar la prescripción',
+          "No fue posible cargar la prescripción",
           error instanceof Error
             ? error.message
-            : 'Ocurrió un error al recuperar los datos.',
+            : "Ocurrió un error al recuperar los datos.",
         );
       } finally {
         setIsLoading(false);
@@ -153,40 +184,52 @@ export function useNewPrescriptionAdmin({
 
   const handleValidatePatient = async () => {
     if (!patientId.trim()) {
-      showAlert('Campo vacío', 'Ingresa el ID del paciente.');
+      showAlert("Campo vacío", "Ingresa el ID del paciente.");
       return;
     }
 
     setIsLoading(true);
-    setLoadingMessage('Validando información del paciente...');
+    setLoadingMessage("Validando información del paciente...");
 
     try {
-      const patientData = await prescriptionsRepository.getPatientById(patientId.trim());
+      const patientData = await prescriptionsRepository.getPatientById(
+        patientId.trim(),
+      );
       setPatient(patientData);
       setIsPatientValidated(true);
 
       showAlert(
-        'Paciente encontrado',
+        "Paciente encontrado",
         patientData.hasMedicalRecord
-          ? 'Sus datos se cargaron correctamente. Ya cuenta con expediente médico.'
-          : 'El paciente no cuenta con expediente médico. No podrá recibir prescripciones hasta que se registre uno.',
+          ? "Sus datos se cargaron correctamente. Ya cuenta con expediente médico."
+          : "El paciente no cuenta con expediente médico. No podrá recibir prescripciones hasta que se registre uno.",
       );
-    } catch (error: any) {
-      console.error('Error validando paciente:', error);
+    } catch (error: unknown) {
+      console.error("Error validando paciente:", error);
+      const err = error as { message?: string; status?: number };
 
-      if (error?.message === 'SESSION_EXPIRED') {
-        showAlert('Error de conexión', 'Tu sesión expiró. Inicia sesión nuevamente.');
-      } else if (error?.message === 'API_URL_NOT_CONFIGURED') {
-        showAlert('Error de conexión', 'No se encontró EXPO_PUBLIC_API_URL.');
-      } else if (error?.status === 404) {
+      if (err?.message === "SESSION_EXPIRED") {
         showAlert(
-          'Paciente no encontrado',
-          error?.message || 'Ocurrió un error inesperado.',
+          "Error de conexión",
+          "Tu sesión expiró. Inicia sesión nuevamente.",
         );
-      } else if (error?.message && error.message !== 'Ocurrió un error inesperado.') {
-        showAlert('No fue posible validar', error.message);
+      } else if (err?.message === "API_URL_NOT_CONFIGURED") {
+        showAlert("Error de conexión", "No se encontró EXPO_PUBLIC_API_URL.");
+      } else if (err?.status === 404) {
+        showAlert(
+          "Paciente no encontrado",
+          err?.message || "Ocurrió un error inesperado.",
+        );
+      } else if (
+        err?.message &&
+        err.message !== "Ocurrió un error inesperado."
+      ) {
+        showAlert("No fue posible validar", err.message);
       } else {
-        showAlert('Error de conexión', 'No fue posible comunicarse con el servidor.');
+        showAlert(
+          "Error de conexión",
+          "No fue posible comunicarse con el servidor.",
+        );
       }
     } finally {
       setIsLoading(false);
@@ -199,20 +242,22 @@ export function useNewPrescriptionAdmin({
     setRecordLoading(true);
 
     try {
-      const record = await prescriptionsRepository.getMedicalRecordByPatientId(patient.id);
+      const record = await prescriptionsRepository.getMedicalRecordByPatientId(
+        patient.id,
+      );
       setMedicalRecord(record);
       setShowRecord(true);
     } catch (error) {
-      console.error('Error consultando expediente:', error);
+      console.error("Error consultando expediente:", error);
       const message =
-        error instanceof Error && error.message === 'EXPEDIENTE_NOT_FOUND'
-          ? 'No se encontró el expediente de este paciente.'
-          : 'No fue posible consultar el expediente médico.';
+        error instanceof Error && error.message === "EXPEDIENTE_NOT_FOUND"
+          ? "No se encontró el expediente de este paciente."
+          : "No fue posible consultar el expediente médico.";
 
       showAlert(
-        error instanceof Error && error.message === 'EXPEDIENTE_NOT_FOUND'
-          ? 'Expediente no encontrado'
-          : 'Error',
+        error instanceof Error && error.message === "EXPEDIENTE_NOT_FOUND"
+          ? "Expediente no encontrado"
+          : "Error",
         message,
       );
     } finally {
@@ -220,27 +265,8 @@ export function useNewPrescriptionAdmin({
     }
   };
 
-  const fetchCatalog = async () => {
-    setCatalogLoading(true);
-    setCatalogError('');
-
-    try {
-      const allExercises = await prescriptionsRepository.getExerciseCatalog();
-      setCatalog(allExercises);
-
-      if (allExercises.length === 0) {
-        setCatalogError('No se encontraron ejercicios en el catálogo.');
-      }
-    } catch (error) {
-      console.error('Error cargando catálogo:', error);
-      setCatalogError('No fue posible cargar los ejercicios. Inténtalo nuevamente.');
-    } finally {
-      setCatalogLoading(false);
-    }
-  };
-
   const openCatalog = () => {
-    setCatalogSearch('');
+    setCatalogSearch("");
     setShowCatalog(true);
 
     if (catalog.length === 0) {
@@ -249,26 +275,42 @@ export function useNewPrescriptionAdmin({
   };
 
   const filteredCatalog = useMemo(() => {
-    const query = catalogSearch.trim().toLowerCase();
-    return catalog.filter((exercise) =>
-      exercise.name.toLowerCase().includes(query),
-    );
+    const query = normalizeForSearch(catalogSearch);
+    if (!query) return catalog;
+
+    return catalog.filter((exercise) => {
+      const displayName = normalizeForSearch(exercise.nameEs || exercise.name);
+      const originalName = normalizeForSearch(exercise.name);
+      return displayName.includes(query) || originalName.includes(query);
+    });
   }, [catalog, catalogSearch]);
 
-  const addExercise = (exercise: ExerciseCatalogItem) => {
-    const description = (exercise.instructions || [])
-      .map((step, index) => `${index + 1}. ${step.replace(/^Step:\d+\s*/i, '')}`)
-      .join('\n');
+  const addExercise = useCallback((exercise: ExerciseCatalogItem) => {
+    const steps =
+      exercise.instructionsEs && exercise.instructionsEs.length > 0
+        ? exercise.instructionsEs
+        : exercise.instructions || [];
+
+    const description =
+      exercise.descriptionEs ||
+      steps
+        .map(
+          (step, index) => `${index + 1}. ${step.replace(/^Step:\d+\s*/i, "")}`,
+        )
+        .join("\n");
+
+    const defaultEquipment =
+      exercise.equipmentsEs?.[0] || exercise.equipments?.[0] || "";
 
     const newExercise: SelectedExercise = {
       key: `${exercise.exerciseId}-${Date.now()}`,
       exerciseId: exercise.exerciseId,
-      exerciseName: exercise.name,
+      exerciseName: exercise.nameEs || exercise.name,
       description,
       mediaUrl: exercise.gifUrl,
-      frequency: '',
-      duration: '',
-      equipment: '',
+      frequency: "",
+      duration: "",
+      equipment: defaultEquipment,
     };
 
     setSelectedExercises((prev) => {
@@ -279,7 +321,7 @@ export function useNewPrescriptionAdmin({
     });
 
     setShowCatalog(false);
-  };
+  }, []);
 
   useEffect(() => {
     if (!exerciseParam) return;
@@ -289,17 +331,19 @@ export function useNewPrescriptionAdmin({
       addExercise(exercise);
       onClearExerciseParam?.();
     } catch (error) {
-      console.error('No se pudo recuperar el ejercicio seleccionado:', error);
+      console.error("No se pudo recuperar el ejercicio seleccionado:", error);
     }
-  }, [exerciseParam]);
+  }, [exerciseParam, addExercise, onClearExerciseParam]);
 
   const updateExerciseField = (
     key: string,
-    field: 'frequency' | 'duration' | 'equipment',
+    field: "frequency" | "duration" | "equipment",
     value: string,
   ) => {
     setSelectedExercises((prev) =>
-      prev.map((item) => (item.key === key ? { ...item, [field]: value } : item)),
+      prev.map((item) =>
+        item.key === key ? { ...item, [field]: value } : item,
+      ),
     );
   };
 
@@ -309,20 +353,26 @@ export function useNewPrescriptionAdmin({
 
   const handleCreatePrescriptions = async () => {
     if (!isPatientValidated || !patient) {
-      showAlert('Validación requerida', 'Primero debes validar el ID del paciente.');
+      showAlert(
+        "Validación requerida",
+        "Primero debes validar el ID del paciente.",
+      );
       return;
     }
 
     if (!patient.hasMedicalRecord) {
       showAlert(
-        'Expediente requerido',
-        'El paciente necesita contar con un expediente médico antes de recibir ejercicios.',
+        "Expediente requerido",
+        "El paciente necesita contar con un expediente médico antes de recibir ejercicios.",
       );
       return;
     }
 
     if (selectedExercises.length === 0) {
-      showAlert('Sin ejercicios', 'Agrega al menos un ejercicio para continuar.');
+      showAlert(
+        "Sin ejercicios",
+        "Agrega al menos un ejercicio para continuar.",
+      );
       return;
     }
 
@@ -332,8 +382,8 @@ export function useNewPrescriptionAdmin({
 
     if (incomplete) {
       showAlert(
-        'Campos incompletos',
-        'Completa la frecuencia y duración del ejercicio.',
+        "Campos incompletos",
+        "Completa la frecuencia y duración del ejercicio.",
       );
       return;
     }
@@ -341,8 +391,8 @@ export function useNewPrescriptionAdmin({
     setIsLoading(true);
     setLoadingMessage(
       isEditingPrescription
-        ? 'Guardando cambios...'
-        : 'Asignando ejercicios al paciente...',
+        ? "Guardando cambios..."
+        : "Asignando ejercicios al paciente...",
     );
 
     try {
@@ -358,10 +408,10 @@ export function useNewPrescriptionAdmin({
         });
 
         showAlert(
-          '¡Cambios guardados!',
-          'La prescripción se actualizó correctamente.',
+          "¡Cambios guardados!",
+          "La prescripción se actualizó correctamente.",
           () => {
-            router.replace('/(admin)/prescription');
+            router.replace("/(admin)/prescription");
           },
         );
       } else {
@@ -378,10 +428,10 @@ export function useNewPrescriptionAdmin({
         }
 
         showAlert(
-          '¡Prescripciones asignadas!',
+          "¡Prescripciones asignadas!",
           `Se asignaron correctamente ${selectedExercises.length} ejercicio(s) a ${patient.name}.`,
           () => {
-            router.replace('/(admin)/prescription');
+            router.replace("/(admin)/prescription");
           },
         );
       }
@@ -389,20 +439,20 @@ export function useNewPrescriptionAdmin({
       const message =
         error instanceof Error
           ? error.message
-          : 'Ocurrió un error al guardar la prescripción.';
+          : "Ocurrió un error al guardar la prescripción.";
 
       if (
         message.includes(
-          'El paciente debe haber asistido al menos a una cita finalizada',
+          "El paciente debe haber asistido al menos a una cita finalizada",
         )
       ) {
         showAlert(
-          'Cita finalizada requerida',
-          'Este paciente todavía no cuenta con una cita finalizada. Primero debe asistir a una consulta para que puedas asignarle ejercicios.',
+          "Cita finalizada requerida",
+          "Este paciente todavía no cuenta con una cita finalizada. Primero debe asistir a una consulta para que puedas asignarle ejercicios.",
         );
       } else {
-        console.error('Error guardando prescripción:', error);
-        showAlert('No fue posible completar la operación', message);
+        console.error("Error guardando prescripción:", error);
+        showAlert("No fue posible completar la operación", message);
       }
     } finally {
       setIsLoading(false);

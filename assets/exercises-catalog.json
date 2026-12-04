@@ -1,0 +1,1218 @@
+[
+  {
+    "exercise_id": "01qpYSe",
+    "name": "upward facing dog",
+    "name_es": "Perro boca arriba",
+    "gif_url": "https://static.exercisedb.dev/media/01qpYSe.gif",
+    "body_parts": [
+      "back"
+    ],
+    "body_parts_es": [
+      "Espalda"
+    ],
+    "equipments": [
+      "bodyweight"
+    ],
+    "equipments_es": [
+      "Peso corporal"
+    ],
+    "target_muscles": [
+      "erector spinae"
+    ],
+    "target_muscles_es": [
+      "Erectores de la columna"
+    ],
+    "secondary_muscles": [
+      "deltoids",
+      "pectorals"
+    ],
+    "secondary_muscles_es": [
+      "Deltoides",
+      "Pectorales"
+    ],
+    "instructions": [
+      "Position yourself face down on the floor with your legs extended behind you.",
+      "Set your hands on the floor next to your lower ribs, fingers pointing forward.",
+      "Settle into the starting position and take an easy breath before moving deeper.",
+      "Ease toward the stretch until you feel mild tension; keep breathing and avoid bouncing.",
+      "Stay in a mild stretch rather than pulling farther with momentum.",
+      "Hold the position with steady breathing, then release gently; repeat on the other side if needed."
+    ],
+    "instructions_es": [
+      "Colócate boca abajo en el suelo con las piernas extendidas hacia atrás.",
+      "Apoya las manos en el suelo a la altura de las costillas inferiores, con los dedos apuntando hacia adelante.",
+      "Adopta la posición inicial y toma una respiración profunda antes de profundizar en el movimiento.",
+      "Dirígete hacia el estiramiento hasta sentir una tensión leve; mantén la respiración y evita rebotes.",
+      "Mantén un estiramiento suave en lugar de tirar con impulso.",
+      "Mantén la posición con una respiración constante, luego relaja con suavidad; repite del otro lado si es necesario."
+    ]
+  },
+  {
+    "exercise_id": "03lzqwk",
+    "name": "assisted hanging knee raise",
+    "name_es": "Elevación de rodillas colgado con asistencia",
+    "gif_url": "https://static.exercisedb.dev/media/03lzqwk.gif",
+    "body_parts": [
+      "waist"
+    ],
+    "body_parts_es": [
+      "Abdomen"
+    ],
+    "equipments": [
+      "assisted"
+    ],
+    "equipments_es": [
+      "Asistido"
+    ],
+    "target_muscles": [
+      "abdominals"
+    ],
+    "target_muscles_es": [
+      "Abdominales"
+    ],
+    "secondary_muscles": [
+      "hip flexors"
+    ],
+    "secondary_muscles_es": [
+      "Flexores de la cadera"
+    ],
+    "instructions": [
+      "Suspend yourself from a pull-up bar with your arms straight and your palms turned away from you.",
+      "Brace your trunk muscles and lift your knees toward your chest, bending at the hips and knees.",
+      "Brace the abdomen and keep the shoulders anchored to the support.",
+      "Lift your legs by bracing your trunk and moving at the hips rather than swinging.",
+      "Slow the legs before they pull the lower back out of position.",
+      "Lower the legs slowly without swinging or losing your trunk position."
+    ],
+    "instructions_es": [
+      "Suspéndete de una barra de dominadas con los brazos estirados y las palmas de las manos hacia adelante.",
+      "Contrae la musculatura central y eleva las rodillas hacia el pecho, flexionando las caderas y las rodillas.",
+      "Contrae el abdomen y mantén los hombros firmes en el soporte.",
+      "Eleva las piernas contrayendo el tronco y moviendo las caderas en lugar de impulsarte con balanceo.",
+      "Frena las piernas antes de que fuercen la zona lumbar a salir de su posición.",
+      "Baja las piernas lentamente sin balancearte ni perder la estabilidad del tronco."
+    ]
+  },
+  {
+    "exercise_id": "05Cf2v8",
+    "name": "impossible dips",
+    "name_es": "Fondos avanzados en paralelas",
+    "gif_url": "https://static.exercisedb.dev/media/05Cf2v8.gif",
+    "body_parts": [
+      "upper arms"
+    ],
+    "body_parts_es": [
+      "Brazos"
+    ],
+    "equipments": [
+      "bodyweight"
+    ],
+    "equipments_es": [
+      "Peso corporal"
+    ],
+    "target_muscles": [
+      "triceps"
+    ],
+    "target_muscles_es": [
+      "Tríceps"
+    ],
+    "secondary_muscles": [
+      "pectorals",
+      "deltoids"
+    ],
+    "secondary_muscles_es": [
+      "Pectorales",
+      "Deltoides"
+    ],
+    "instructions": [
+      "Set yourself between two parallel bars with your arms straight and your body suspended in the air.",
+      "Before moving, bend your knees and cross your ankles.",
+      "Set the shoulders down and keep the elbows pointed mostly behind you.",
+      "Bend the elbows to lower between the supports; stop at a comfortable shoulder depth.",
+      "Choose a depth that lets the shoulders stay comfortable.",
+      "Press through the hands to rise, then reset the shoulders before another rep."
+    ],
+    "instructions_es": [
+      "Colócate entre dos barras paralelas con los brazos estirados y el cuerpo suspendido en el aire.",
+      "Antes de moverte, flexiona las rodillas y cruza los tobillos.",
+      "Desciende los hombros y mantén los codos apuntando principalmente hacia atrás.",
+      "Flexiona los codos para bajar entre los soportes; detente a una profundidad que resulte cómoda para tus hombros.",
+      "Elige una profundidad que permita que tus hombros se mantengan cómodos.",
+      "Empuja con las manos para subir y vuelve a estabilizar los hombros antes de la siguiente repetición."
+    ]
+  },
+  {
+    "exercise_id": "0br45wL",
+    "name": "push-up inside leg kick",
+    "name_es": "Flexión con patada interna de pierna",
+    "gif_url": "https://static.exercisedb.dev/media/0br45wL.gif",
+    "body_parts": [
+      "upper legs"
+    ],
+    "body_parts_es": [
+      "Piernas"
+    ],
+    "equipments": [
+      "bodyweight"
+    ],
+    "equipments_es": [
+      "Peso corporal"
+    ],
+    "target_muscles": [
+      "glutes"
+    ],
+    "target_muscles_es": [
+      "Glúteos"
+    ],
+    "secondary_muscles": [
+      "quadriceps",
+      "hamstrings",
+      "calves",
+      "core"
+    ],
+    "secondary_muscles_es": [
+      "Cuádriceps",
+      "Isquiotibiales",
+      "Gemelos",
+      "Zona media"
+    ],
+    "instructions": [
+      "Begin in a push-up position with your hands just beyond shoulder width and your feet together.",
+      "Lower your body toward the ground by bending your elbows, with your spine steady and your core engaged.",
+      "Brace the abdomen and glutes so the shoulders, hips and ankles move together.",
+      "Bend your elbows to lower your chest while keeping your body in one line.",
+      "Keep the head in line with the spine as the elbows bend.",
+      "Press back to straight arms, keeping the body line intact."
+    ],
+    "instructions_es": [
+      "Comienza en posición de plancha alta con las manos ligeramente más separadas que el ancho de los hombros y los pies juntos.",
+      "Desciende el cuerpo hacia el suelo flexionando los codos, manteniendo la columna estable y el abdomen contraído.",
+      "Contrae el abdomen y los glúteos para que los hombros, las caderas y los tobillos se muevan en bloque.",
+      "Flexiona los codos para bajar el pecho mientras mantienes el cuerpo alineado.",
+      "Mantén la cabeza alineada con la columna mientras flexionas los codos.",
+      "Empuja hacia arriba hasta estirar los brazos, manteniendo la alineación corporal."
+    ]
+  },
+  {
+    "exercise_id": "0CXGHya",
+    "name": "Cable Crossover",
+    "name_es": "Cruce de poleas",
+    "gif_url": "https://static.exercisedb.dev/media/0CXGHya.gif",
+    "body_parts": [
+      "chest"
+    ],
+    "body_parts_es": [
+      "Pecho"
+    ],
+    "equipments": [
+      "cable"
+    ],
+    "equipments_es": [
+      "Polea"
+    ],
+    "target_muscles": [
+      "pectorals"
+    ],
+    "target_muscles_es": [
+      "Pectorales"
+    ],
+    "secondary_muscles": [
+      "deltoids",
+      "triceps"
+    ],
+    "secondary_muscles_es": [
+      "Deltoides",
+      "Tríceps"
+    ],
+    "instructions": [
+      "Set the cable pulleys to chest height.",
+      "Take your place in the center of the cable machine with one foot in front of the other.",
+      "Keep a soft elbow bend and set the shoulders before moving the arms.",
+      "Bring the handles across the front of your chest in a broad arc, keeping a slight elbow bend.",
+      "Keep the elbow angle nearly unchanged through the arc.",
+      "Open the arms back along the same arc without dropping the load."
+    ],
+    "instructions_es": [
+      "Coloca las poleas a la altura del pecho.",
+      "Ubícate en el centro de la máquina de poleas con un pie ligeramente adelantado respecto al otro.",
+      "Mantén una ligera flexión en los codos y fija los hombros antes de mover los brazos.",
+      "Lleva los mangos hacia adelante cruzándolos frente al pecho en un arco amplio, manteniendo la ligera flexión de los codos.",
+      "Conserva el ángulo de los codos casi sin cambios durante todo el recorrido.",
+      "Abre los brazos siguiendo el mismo arco de regreso sin perder la tensión de la carga."
+    ]
+  },
+  {
+    "exercise_id": "0dCyly0",
+    "name": "barbell seated bradford rocky press",
+    "name_es": "Press Bradford-Rocky sentado con barra",
+    "gif_url": "https://static.exercisedb.dev/media/0dCyly0.gif",
+    "body_parts": [
+      "shoulders"
+    ],
+    "body_parts_es": [
+      "Hombros"
+    ],
+    "equipments": [
+      "barbell"
+    ],
+    "equipments_es": [
+      "Barra"
+    ],
+    "target_muscles": [
+      "deltoids"
+    ],
+    "target_muscles_es": [
+      "Deltoides"
+    ],
+    "secondary_muscles": [
+      "triceps",
+      "upper back"
+    ],
+    "secondary_muscles_es": [
+      "Tríceps",
+      "Espalda alta"
+    ],
+    "instructions": [
+      "Take a seat on a bench with your back straight and feet planted.",
+      "Take hold of the barbell with palms facing down, just beyond shoulder width.",
+      "Brace the torso and align the wrists with the forearms.",
+      "Press the weight or handles away while keeping your trunk braced.",
+      "Keep the wrists stacked and use a shoulder path that feels natural.",
+      "Lower the weight to its starting height under control before pressing again."
+    ],
+    "instructions_es": [
+      "Siéntate en un banco con la espalda recta y los pies bien apoyados en el suelo.",
+      "Toma la barra con las palmas hacia abajo y las manos ligeramente más abiertas que el ancho de los hombros.",
+      "Contrae el torso y alinea las muñecas con los antebrazos.",
+      "Empuja la carga hacia arriba mientras mantienes el tronco firme.",
+      "Mantén las muñecas alineadas y utiliza una trayectoria para los hombros que resulte natural.",
+      "Baja la carga de forma controlada hasta la altura inicial antes de volver a presionar."
+    ]
+  },
+  {
+    "exercise_id": "0I5fUyn",
+    "name": "band underhand pulldown",
+    "name_es": "Jalón con banda en supinación",
+    "gif_url": "https://static.exercisedb.dev/media/0I5fUyn.gif",
+    "body_parts": [
+      "back"
+    ],
+    "body_parts_es": [
+      "Espalda"
+    ],
+    "equipments": [
+      "resistance band"
+    ],
+    "equipments_es": [
+      "Banda de resistencia"
+    ],
+    "target_muscles": [
+      "latissimus dorsi"
+    ],
+    "target_muscles_es": [
+      "Dorsal ancho"
+    ],
+    "secondary_muscles": [
+      "biceps",
+      "forearms"
+    ],
+    "secondary_muscles_es": [
+      "Bíceps",
+      "Antebrazos"
+    ],
+    "instructions": [
+      "Connect the band to a high anchor point, such as a pull-up bar or sturdy beam.",
+      "Face the anchor point from a stable stance with feet about shoulder width.",
+      "Sit tall and set the shoulders before drawing the handle down.",
+      "Pull the handle down by driving your elbows toward your ribs; keep your torso steady.",
+      "Control the band on the way back instead of letting it snap you into position.",
+      "Let the handle rise steadily until the arms are long, then reset the shoulders."
+    ],
+    "instructions_es": [
+      "Fija la banda de resistencia a un punto de anclaje alto, como una barra de dominadas o una viga firme.",
+      "Colócate de frente al punto de anclaje en una postura estable, con los pies separados a la altura de los hombros.",
+      "Siéntate erguido y acomoda los hombros antes de tirar de la manija hacia abajo.",
+      "Tira de la manija hacia abajo llevando los codos hacia tus costillas; mantén el torso firme.",
+      "Controla la banda durante el retorno en lugar de dejar que te tire bruscamente a la posición inicial.",
+      "Permite que la manija suba de forma controlada hasta que los brazos estén estirados, luego acomoda los hombros nuevamente."
+    ]
+  },
+  {
+    "exercise_id": "0IgNjSM",
+    "name": "dumbbell standing reverse curl",
+    "name_es": "Curl inverso de pie con mancuernas",
+    "gif_url": "https://static.exercisedb.dev/media/0IgNjSM.gif",
+    "body_parts": [
+      "upper arms"
+    ],
+    "body_parts_es": [
+      "Brazos"
+    ],
+    "equipments": [
+      "dumbbell"
+    ],
+    "equipments_es": [
+      "Mancuerna"
+    ],
+    "target_muscles": [
+      "biceps"
+    ],
+    "target_muscles_es": [
+      "Bíceps"
+    ],
+    "secondary_muscles": [
+      "forearms"
+    ],
+    "secondary_muscles_es": [
+      "Antebrazos"
+    ],
+    "instructions": [
+      "Stand tall with your feet about shoulder width and hold a dumbbell in each hand, palms facing your body.",
+      "With your upper arms stationary, exhale and curl the weights while contracting your biceps. Continue to raise the weights until your biceps are fully contracted and the dumbbells are at shoulder level.",
+      "Set the shoulders and upper arms before bending the elbows.",
+      "Curl the weight with your palms facing down, keeping the elbows close and torso still.",
+      "Keep the torso quiet and let the elbow bend lift the weight.",
+      "Lower until the elbows are nearly straight, keeping the upper arms still."
+    ],
+    "instructions_es": [
+      "Párate derecho con los pies separados al ancho de los hombros y sostén una mancuerna en cada mano con las Palmas hacia tu cuerpo.",
+      "Manteniendo la parte superior de los brazos fija, exhala y flexiona los brazos mientras contraes los bíceps. Continúa subiendo el peso hasta que los bíceps estén completamente contraídos y las mancuernas a la altura de los hombros.",
+      "Estabiliza los hombros y la parte superior de los brazos antes de doblar los codos.",
+      "Eleva el peso con las palmas orientadas hacia abajo, manteniendo los codos pegados y el torso inmóvil.",
+      "Mantén el torso estable y deja que la flexión del codo levante el peso.",
+      "Baja la carga hasta que los codos estén casi extendidos, manteniendo la parte superior de los brazos quieta."
+    ]
+  },
+  {
+    "exercise_id": "0jp9Rlz",
+    "name": "Single-Leg Floor Calf Raise",
+    "name_es": "Elevación de talones a una pierna en el suelo",
+    "gif_url": "https://static.exercisedb.dev/media/0jp9Rlz.gif",
+    "body_parts": [
+      "lower legs"
+    ],
+    "body_parts_es": [
+      "Pantorrillas"
+    ],
+    "equipments": [
+      "bodyweight"
+    ],
+    "equipments_es": [
+      "Peso corporal"
+    ],
+    "target_muscles": [
+      "calves"
+    ],
+    "target_muscles_es": [
+      "Pantorrillas"
+    ],
+    "secondary_muscles": [
+      "ankles",
+      "feet"
+    ],
+    "secondary_muscles_es": [
+      "Tobillos",
+      "Pies"
+    ],
+    "instructions": [
+      "Stand and set your feet about hip width and place your hands on a wall or sturdy object for balance.",
+      "Before moving, lift one foot off the ground and balance on the other foot.",
+      "Let the ankles move freely while the rest of the body stays quiet.",
+      "Rise through the balls of your feet, lifting the heels as high as you can without rocking.",
+      "Keep the pelvis level as the supporting leg does the work.",
+      "Lower the heels at a measured pace before rising again; switch sides when the set calls for it."
+    ],
+    "instructions_es": [
+      "Párate con los pies separados al ancho de las caderas y coloca las manos en una pared u objeto firme para mantener el equilibrio.",
+      "Antes de moverte, levanta un pie del suelo y mantén el equilibrio sobre el otro.",
+      "Permite que los tobillos se muevan libremente mientras el resto del cuerpo permanece quieto.",
+      "Elévate sobre la parte delantera de los pies, levantando los talones lo más alto posible sin balancearte.",
+      "Mantén la pelvis nivelada mientras la pierna de apoyo realiza el trabajo.",
+      "Baja los talones a un ritmo controlado antes de volver a subir; cambia de lado cuando corresponda en la serie."
+    ]
+  },
+  {
+    "exercise_id": "0JtKWum",
+    "name": "dumbbell burpee",
+    "name_es": "Burpee con mancuernas",
+    "gif_url": "https://static.exercisedb.dev/media/0JtKWum.gif",
+    "body_parts": [
+      "cardio"
+    ],
+    "body_parts_es": [
+      "Cardio"
+    ],
+    "equipments": [
+      "dumbbell"
+    ],
+    "equipments_es": [
+      "Mancuerna"
+    ],
+    "target_muscles": [
+      "cardiovascular system"
+    ],
+    "target_muscles_es": [
+      "Sistema cardiovascular"
+    ],
+    "secondary_muscles": [
+      "quadriceps",
+      "hamstrings",
+      "calves",
+      "deltoids",
+      "triceps",
+      "core"
+    ],
+    "secondary_muscles_es": [
+      "Cuádriceps",
+      "Isquiotibiales",
+      "Gemelos",
+      "Deltoides",
+      "Tríceps",
+      "Core"
+    ],
+    "instructions": [
+      "Begin in a standing position with your feet about shoulder width and a dumbbell in each hand.",
+      "Before moving, lower your body into a squat position, placing the dumbbells on the ground in front of you.",
+      "Start at a pace that lets the feet and arms move in sync.",
+      "Move at a repeatable pace, keeping the motion smooth and your breathing steady.",
+      "Keep the pattern repeatable as speed increases.",
+      "Keep the rhythm for the planned interval, slowing if your form starts to slip."
+    ],
+    "instructions_es": [
+      "Comienza de pie con los pies separados a la altura de los hombros y una mancuerna en cada mano.",
+      "Antes de moverte, baja el cuerpo a una posición de sentadilla, colocando las mancuernas en el suelo frente a ti.",
+      "Empieza a un ritmo que permita que los pies y los brazos se muevan sincronizados.",
+      "Avanza a un ritmo constante, manteniendo el movimiento fluido y la respiración estable.",
+      "Mantén el patrón repetible a medida que aumenta la velocidad.",
+      "Conserva el ritmo durante el intervalo planeado, disminuyendo la velocidad si la técnica empieza a fallar."
+    ]
+  },
+  {
+    "exercise_id": "0L2KwtI",
+    "name": "roller hip lat stretch",
+    "name_es": "Estiramiento de cadera y dorsal con rodillo",
+    "gif_url": "https://static.exercisedb.dev/media/0L2KwtI.gif",
+    "body_parts": [
+      "upper legs"
+    ],
+    "body_parts_es": [
+      "Muslos"
+    ],
+    "equipments": [
+      "roller"
+    ],
+    "equipments_es": [
+      "Rodillo de espuma"
+    ],
+    "target_muscles": [
+      "glutes"
+    ],
+    "target_muscles_es": [
+      "Glúteos"
+    ],
+    "secondary_muscles": [
+      "hamstrings",
+      "quadriceps"
+    ],
+    "secondary_muscles_es": [
+      "Isquiotibiales",
+      "Cuádriceps"
+    ],
+    "instructions": [
+      "Begin by kneeling on the ground with the roller positioned under your hips.",
+      "Set your hands on the roller for support.",
+      "Settle into the starting position and take an easy breath before moving deeper.",
+      "Ease toward the stretch until you feel mild tension; keep breathing and avoid bouncing.",
+      "Stay in a mild stretch rather than pulling farther with momentum.",
+      "Hold the position with steady breathing, then release gently; repeat on the other side if needed."
+    ],
+    "instructions_es": [
+      "Comienza arrodillado en el suelo con el rodillo posicionado debajo de las caderas.",
+      "Coloca las manos sobre el rodillo para tener soporte.",
+      "Adopta la posición inicial y respira con tranquilidad antes de profundizar en el movimiento.",
+      "Acércate al estiramiento hasta sentir una tensión leve; continúa respirando y evita rebotar.",
+      "Mantén un estiramiento suave en lugar de forzarlo más usando el impulso.",
+      "Mantén la posición con una respiración constante, luego relaja con suavidad; repite del otro lado si es necesario."
+    ]
+  },
+  {
+    "exercise_id": "0lQnxMZ",
+    "name": "weighted sissy squat",
+    "name_es": "Sentadilla sissy con peso",
+    "gif_url": "https://static.exercisedb.dev/media/0lQnxMZ.gif",
+    "body_parts": [
+      "upper legs"
+    ],
+    "body_parts_es": [
+      "Muslos"
+    ],
+    "equipments": [
+      "weighted"
+    ],
+    "equipments_es": [
+      "Peso añadido"
+    ],
+    "target_muscles": [
+      "quadriceps"
+    ],
+    "target_muscles_es": [
+      "Cuádriceps"
+    ],
+    "secondary_muscles": [
+      "glutes",
+      "hamstrings",
+      "calves"
+    ],
+    "secondary_muscles_es": [
+      "Glúteos",
+      "Isquiotibiales",
+      "Gemelos"
+    ],
+    "instructions": [
+      "Stand and set your feet about shoulder width and your toes pointing slightly outward.",
+      "Take a weight ahead of your chest with both hands, or place a barbell across your upper back.",
+      "Brace the abdomen and spread pressure across the whole foot.",
+      "Bend at the hips and knees to lower, keeping your feet grounded and knees tracking with the toes.",
+      "Drive upward with the chest and hips rising together; keep the knees from collapsing inward.",
+      "Stand fully, reset your footing and breathing, then begin the next descent."
+    ],
+    "instructions_es": [
+      "Párate con los pies separados a la altura de los hombros y las puntas de los pies apuntando ligeramente hacia afuera.",
+      "Sostén un peso frente al pecho con ambas manos o coloca una barra sobre la parte alta de la espalda.",
+      "Contrae el abdomen y distribuye la presión en toda la planta del pie.",
+      "Flexiona las caderas y las rodillas para bajar, manteniendo los pies apoyados en el suelo y las rodillas alineadas con las puntas de los pies.",
+      "Empuja hacia arriba elevando el pecho y las caderas al mismo tiempo; evita que las rodillas colapsen hacia adentro.",
+      "Párate por completo, acomoda tu postura y tu respiración, y luego comienza el siguiente descenso."
+    ]
+  },
+  {
+    "exercise_id": "0mB6wHO",
+    "name": "runners stretch",
+    "name_es": "Estiramiento para corredores",
+    "gif_url": "https://static.exercisedb.dev/media/0mB6wHO.gif",
+    "body_parts": [
+      "upper legs"
+    ],
+    "body_parts_es": [
+      "Piernas"
+    ],
+    "equipments": [
+      "bodyweight"
+    ],
+    "equipments_es": [
+      "Peso corporal"
+    ],
+    "target_muscles": [
+      "hamstrings"
+    ],
+    "target_muscles_es": [
+      "Isquiotibiales"
+    ],
+    "secondary_muscles": [
+      "calves",
+      "quadriceps"
+    ],
+    "secondary_muscles_es": [
+      "Gemelos",
+      "Cuádriceps"
+    ],
+    "instructions": [
+      "Stand and set your feet about hip width.",
+      "Step forward with your right foot, keeping your left foot planted.",
+      "Settle into the starting position and take an easy breath before moving deeper.",
+      "Ease toward the stretch until you feel mild tension; keep breathing and avoid bouncing.",
+      "Stay in a mild stretch rather than pulling farther with momentum.",
+      "Hold the position with steady breathing, then release gently; repeat on the other side if needed."
+    ],
+    "instructions_es": [
+      "Párate con los pies separados al ancho de las caderas.",
+      "Da un paso adelante con el pie derecho, manteniendo el pie izquierdo apoyado en el suelo.",
+      "Adopta la posición inicial y respira con tranquilidad antes de profundizar en el estiramiento.",
+      "Avanza suavemente hacia el estiramiento hasta sentir una tensión leve; mantén la respiración y evita rebotes.",
+      "Mantén un estiramiento suave en lugar de tirar con impulso.",
+      "Sostén la postura con una respiración constante y luego libera despacio; repite del otro lado si es necesario."
+    ]
+  },
+  {
+    "exercise_id": "0MlxeMn",
+    "name": "cable pulldown (pro lat bar)",
+    "name_es": "Jalón en polea para espalda (barra prona)",
+    "gif_url": "https://static.exercisedb.dev/media/0MlxeMn.gif",
+    "body_parts": [
+      "back"
+    ],
+    "body_parts_es": [
+      "Espalda"
+    ],
+    "equipments": [
+      "cable"
+    ],
+    "equipments_es": [
+      "Polea"
+    ],
+    "target_muscles": [
+      "latissimus dorsi"
+    ],
+    "target_muscles_es": [
+      "Dorsal ancho"
+    ],
+    "secondary_muscles": [
+      "biceps",
+      "forearms"
+    ],
+    "secondary_muscles_es": [
+      "Bíceps",
+      "Antebrazos"
+    ],
+    "instructions": [
+      "Set the seat height so that your thighs are parallel to the ground and your feet are flat on the floor.",
+      "Hold the lat bar with palms facing down, just beyond shoulder width.",
+      "Sit tall and set the shoulders before drawing the handle down.",
+      "Pull the handle down by driving your elbows toward your ribs; keep your torso steady.",
+      "Pull with the elbows rather than leaning far back to move the handle.",
+      "Let the handle rise steadily until the arms are long, then reset the shoulders."
+    ],
+    "instructions_es": [
+      "Ajusta la altura del asiento para que tus muslos queden paralelos al suelo y tus pies apoyados firmemente.",
+      "Toma la barra con las palmas hacia abajo, un poco más separadas que el ancho de los hombros.",
+      "Siéntate erguido y estabiliza los hombros antes de iniciar el movimiento.",
+      "Jala la barra hacia abajo conduciendo los codos hacia tus costillas; mantén el torso estable.",
+      "Realiza la fuerza con los codos en lugar de inclinarte demasiado hacia atrás para mover la carga.",
+      "Permite que la barra suba de forma controlada hasta extender los brazos por completo, luego restablece la posición de los hombros."
+    ]
+  },
+  {
+    "exercise_id": "0rHfvy9",
+    "name": "inverse leg curl (on pull-up cable machine)",
+    "name_es": "Curl de pierna invertido (en máquina de polea para dominadas)",
+    "gif_url": "https://static.exercisedb.dev/media/0rHfvy9.gif",
+    "body_parts": [
+      "upper legs"
+    ],
+    "body_parts_es": [
+      "Piernas"
+    ],
+    "equipments": [
+      "bodyweight",
+      "cable"
+    ],
+    "equipments_es": [
+      "Peso corporal",
+      "Polea"
+    ],
+    "target_muscles": [
+      "hamstrings"
+    ],
+    "target_muscles_es": [
+      "Isquiotibiales"
+    ],
+    "secondary_muscles": [
+      "glutes",
+      "calves"
+    ],
+    "secondary_muscles_es": [
+      "Glúteos",
+      "Gemelos"
+    ],
+    "instructions": [
+      "Set the cable machine so that the ankle straps are at the lowest setting.",
+      "Position yourself face down on the bench with your legs extended and the ankle straps attached to your feet.",
+      "Line the knees up with the machine or bench edge before starting the curl.",
+      "Bend your knees to draw the pad toward you without lifting your hips from the support.",
+      "Keep the hips still while the knees bend.",
+      "Ease back to the start before repeating."
+    ],
+    "instructions_es": [
+      "Configura la máquina de poleas para que las tobilleras queden en la posición más baja.",
+      "Colócate boca abajo en el banco con las piernas extendidas y las tobilleras sujetas a tus pies.",
+      "Alinea tus rodillas con el borde de la máquina o del banco antes de iniciar la flexión.",
+      "Dobla las rodillas para acercar el peso hacia ti sin levantar la cadera del soporte.",
+      "Mantén la cadera fija mientras flexionas las rodillas.",
+      "Regresa de forma controlada a la posición inicial antes de repetir."
+    ]
+  },
+  {
+    "exercise_id": "0S75mYG",
+    "name": "Smith Seated Single-Leg Calf Raise",
+    "name_es": "Elevación de pantorrilla a una pierna sentado en máquina Smith",
+    "gif_url": "https://static.exercisedb.dev/media/0S75mYG.gif",
+    "body_parts": [
+      "lower legs"
+    ],
+    "body_parts_es": [
+      "Pantorrillas"
+    ],
+    "equipments": [
+      "smith machine"
+    ],
+    "equipments_es": [
+      "Máquina Smith"
+    ],
+    "target_muscles": [
+      "calves"
+    ],
+    "target_muscles_es": [
+      "Gemelos"
+    ],
+    "secondary_muscles": [
+      "hamstrings"
+    ],
+    "secondary_muscles_es": [
+      "Isquiotibiales"
+    ],
+    "instructions": [
+      "Take a seat on the machine with your back against the pad and your feet on the footrest.",
+      "Set one leg on the footrest and keep the other leg off the footrest.",
+      "Let the ankles move freely while the rest of the body stays quiet.",
+      "Rise through the balls of your feet, lifting the heels as high as you can without rocking.",
+      "Keep the pelvis level as the supporting leg does the work.",
+      "Lower the heels at a measured pace before rising again; switch sides when the set calls for it."
+    ],
+    "instructions_es": [
+      "Siéntate en la máquina con la espalda apoyada en el respaldo y los pies sobre el soporte.",
+      "Coloca una pierna sobre el soporte y mantén la otra pierna retirada.",
+      "Permite que los tobillos se muevan libremente mientras el resto del cuerpo permanece estable.",
+      "Elévate sobre la punta de los pies, levantando los talones lo más alto posible sin balancearte.",
+      "Mantén la pelvis nivelada mientras la pierna de apoyo realiza el trabajo.",
+      "Baja los talones a un ritmo controlado antes de volver a subir; cambia de lado al terminar la serie."
+    ]
+  },
+  {
+    "exercise_id": "0V2YQjW",
+    "name": "Pull-Up (Neutral Grip)",
+    "name_es": "Dominada con agarre neutro",
+    "gif_url": "https://static.exercisedb.dev/media/0V2YQjW.gif",
+    "body_parts": [
+      "back"
+    ],
+    "body_parts_es": [
+      "Espalda"
+    ],
+    "equipments": [
+      "bodyweight"
+    ],
+    "equipments_es": [
+      "Peso corporal"
+    ],
+    "target_muscles": [
+      "latissimus dorsi"
+    ],
+    "target_muscles_es": [
+      "Dorsal ancho"
+    ],
+    "secondary_muscles": [
+      "biceps",
+      "forearms"
+    ],
+    "secondary_muscles_es": [
+      "Bíceps",
+      "Antebrazos"
+    ],
+    "instructions": [
+      "Suspend yourself from a pull-up bar with a neutral grip (palms facing each other) and your arms straight.",
+      "Brace your trunk and draw your shoulder blades toward each other.",
+      "Begin from a controlled hang with the shoulders active rather than slack.",
+      "Pull your elbows down and bring your upper chest toward the bar without kicking your legs.",
+      "Avoid swinging the legs to clear the bar.",
+      "Lower to long arms without dropping suddenly from the top."
+    ],
+    "instructions_es": [
+      "Suspéndete de una barra de dominadas con un agarre neutro (palmas enfrentadas) y los brazos estirados.",
+      "Contrae el abdomen y junta los omóplatos.",
+      "Comienza desde una posición de suspensión controlada con los hombros activos en lugar de relajados.",
+      "Tira de los codos hacia abajo y lleva la parte superior del pecho hacia la barra sin patear con las piernas.",
+      "Evita balancear las piernas para rebasar la barra.",
+      "Baja hasta extender completamente los brazos sin dejarte caer de golpe desde arriba."
+    ]
+  },
+  {
+    "exercise_id": "0xDpB4L",
+    "name": "Band Seated Hip Abduction",
+    "name_es": "Abducción de cadera sentado con banda",
+    "gif_url": "https://static.exercisedb.dev/media/0xDpB4L.gif",
+    "body_parts": [
+      "upper legs"
+    ],
+    "body_parts_es": [
+      "Muslos"
+    ],
+    "equipments": [
+      "resistance band"
+    ],
+    "equipments_es": [
+      "Banda de resistencia"
+    ],
+    "target_muscles": [
+      "abductors"
+    ],
+    "target_muscles_es": [
+      "Abductores"
+    ],
+    "secondary_muscles": [
+      "glutes",
+      "hamstrings"
+    ],
+    "secondary_muscles_es": [
+      "Glúteos",
+      "Isquiotibiales"
+    ],
+    "instructions": [
+      "Take a seat on a chair or bench with your back straight and feet planted.",
+      "Loop the resistance band around your thighs, just above your knees.",
+      "Square the pelvis before moving the working leg.",
+      "Open the knees or legs against resistance without shifting your torso.",
+      "Control the band on the way back instead of letting it snap you into position.",
+      "Return along the same path at a controlled pace."
+    ],
+    "instructions_es": [
+      "Siéntate en una silla o banco con la espalda recta y los pies apoyados en el suelo.",
+      "Coloca la banda de resistencia alrededor de los muslos, justo por encima de las rodillas.",
+      "Alinea la pelvis antes de mover la pierna.",
+      "Abre las rodillas o las piernas contra la resistencia sin mover el torso.",
+      "Controla la banda al regresar en lugar de dejar que te tire rápidamente a la posición inicial.",
+      "Regresa por el mismo recorrido a un ritmo controlado."
+    ]
+  },
+  {
+    "exercise_id": "0Yz8WdV",
+    "name": "bear crawl",
+    "name_es": "Caminata de oso",
+    "gif_url": "https://static.exercisedb.dev/media/0Yz8WdV.gif",
+    "body_parts": [
+      "cardio"
+    ],
+    "body_parts_es": [
+      "Cardio"
+    ],
+    "equipments": [
+      "bodyweight"
+    ],
+    "equipments_es": [
+      "Peso corporal"
+    ],
+    "target_muscles": [
+      "cardiovascular system"
+    ],
+    "target_muscles_es": [
+      "Sistema cardiovascular"
+    ],
+    "secondary_muscles": [
+      "core",
+      "deltoids",
+      "triceps"
+    ],
+    "secondary_muscles_es": [
+      "Core",
+      "Deltoides",
+      "Tríceps"
+    ],
+    "instructions": [
+      "Get onto hands and knees with your hands directly under your shoulders and your knees directly under your hips.",
+      "Before moving, lift your knees slightly off the ground, keeping your back flat and your core engaged.",
+      "Start at a pace that lets the feet and arms move in sync.",
+      "Move at a repeatable pace, keeping the motion smooth and your breathing steady.",
+      "Keep the pattern repeatable as speed increases.",
+      "Keep the rhythm for the planned interval, slowing if your form starts to slip."
+    ],
+    "instructions_es": [
+      "Colócate en posición de cuadrupedia con las manos directamente bajo los hombros y las rodillas bajo las caderas.",
+      "Antes de moverte, eleva ligeramente las rodillas del suelo, manteniendo la espalda plana y el abdomen contraído.",
+      "Comienza a un ritmo que permita que los pies y los brazos se muevan sincronizados.",
+      "Avanza a un ritmo constante, manteniendo el movimiento fluido y la respiración pausada.",
+      "Mantén el patrón de movimiento al aumentar la velocidad.",
+      "Conserva el ritmo durante el tiempo establecido, reduciendo la velocidad si la técnica comienza a fallar."
+    ]
+  },
+  {
+    "exercise_id": "10Z2DXU",
+    "name": "sled 45° leg press",
+    "name_es": "Prensa de piernas a 45° en máquina",
+    "gif_url": "https://static.exercisedb.dev/media/10Z2DXU.gif",
+    "body_parts": [
+      "upper legs"
+    ],
+    "body_parts_es": [
+      "Piernas"
+    ],
+    "equipments": [
+      "sled machine"
+    ],
+    "equipments_es": [
+      "Máquina de trineo"
+    ],
+    "target_muscles": [
+      "glutes"
+    ],
+    "target_muscles_es": [
+      "Glúteos"
+    ],
+    "secondary_muscles": [
+      "quadriceps",
+      "hamstrings",
+      "calves"
+    ],
+    "secondary_muscles_es": [
+      "Cuádriceps",
+      "Isquiotibiales",
+      "Pantorrillas"
+    ],
+    "instructions": [
+      "Set the seat and footplate of the sled machine to a comfortable position.",
+      "Take a seat on the sled machine with your back against the backrest and your feet about shoulder width on the footplate.",
+      "Set your feet firmly on the plate and keep the hips against the seat.",
+      "Bend the knees to bring the platform toward you, then press it away through the feet.",
+      "Stop the descent before the hips lift from the seat.",
+      "Bring the weight or body back to its starting position without rushing."
+    ],
+    "instructions_es": [
+      "Ajusta el asiento y la plataforma de la máquina de prensa en una posición cómoda.",
+      "Siéntate en la máquina con la espalda apoyada en el respaldo y los pies en la plataforma separados al ancho de los hombros.",
+      "Coloca los pies firmemente sobre la plataforma y mantén la cadera apoyada contra el asiento.",
+      "Flexiona las rodillas para acercar la plataforma hacia ti y luego empújala hacia afuera mediante la fuerza de las piernas.",
+      "Detén el descenso antes de que la cadera se despegue del asiento.",
+      "Regresa la carga a la posición inicial de forma controlada."
+    ]
+  },
+  {
+    "exercise_id": "11wrviz",
+    "name": "isometric wipers",
+    "name_es": "Limpiaparabrisas isométricos",
+    "gif_url": "https://static.exercisedb.dev/media/11wrviz.gif",
+    "body_parts": [
+      "chest"
+    ],
+    "body_parts_es": [
+      "Pecho"
+    ],
+    "equipments": [
+      "bodyweight"
+    ],
+    "equipments_es": [
+      "Peso corporal"
+    ],
+    "target_muscles": [
+      "pectorals"
+    ],
+    "target_muscles_es": [
+      "Pectorales"
+    ],
+    "secondary_muscles": [
+      "deltoids",
+      "triceps",
+      "core"
+    ],
+    "secondary_muscles_es": [
+      "Deltoides",
+      "Tríceps",
+      "Core"
+    ],
+    "instructions": [
+      "Begin by lying flat on your back on a mat or bench.",
+      "Reach your arms straight out to the sides, perpendicular to your body.",
+      "Set the pelvis and make the turn through the rib cage.",
+      "Keep the trunk braced as the legs move together from side to side.",
+      "Keep the turn smooth instead of throwing the arms across the body.",
+      "Return through center before turning to the other side."
+    ],
+    "instructions_es": [
+      "Comienza recostado boca arriba sobre una colchoneta o banco.",
+      "Extiende los brazos hacia los lados, perpendiculares al cuerpo.",
+      "Fija la pelvis y realiza la rotación a través de la caja torácica.",
+      "Mantén el tronco firme mientras las piernas se mueven juntas de un lado a otro.",
+      "Realiza el giro de manera fluida en lugar de lanzar los brazos bruscamente sobre el cuerpo.",
+      "Regresa al centro antes de girar hacia el lado opuesto."
+    ]
+  },
+  {
+    "exercise_id": "13TpY4H",
+    "name": "raise single arm push-up",
+    "name_es": "Flexión de pecho con un brazo elevado",
+    "gif_url": "https://static.exercisedb.dev/media/13TpY4H.gif",
+    "body_parts": [
+      "chest"
+    ],
+    "body_parts_es": [
+      "Pecho"
+    ],
+    "equipments": [
+      "bodyweight"
+    ],
+    "equipments_es": [
+      "Peso corporal"
+    ],
+    "target_muscles": [
+      "pectorals"
+    ],
+    "target_muscles_es": [
+      "Pectorales"
+    ],
+    "secondary_muscles": [
+      "triceps",
+      "deltoids",
+      "core"
+    ],
+    "secondary_muscles_es": [
+      "Tríceps",
+      "Deltoides",
+      "Core"
+    ],
+    "instructions": [
+      "Begin in a push-up position with your hands just beyond shoulder width and your feet together.",
+      "Reach one arm straight out to the side, parallel to the ground.",
+      "Brace the abdomen and glutes so the shoulders, hips and ankles move together.",
+      "Bend your elbows to lower your chest while keeping your body in one line.",
+      "Keep the head in line with the spine as the elbows bend.",
+      "Press back to straight arms, keeping the body line intact."
+    ],
+    "instructions_es": [
+      "Comienza en posición de flexión con las manos ligeramente más separadas que el ancho de los hombros y los pies juntos.",
+      "Extiende un brazo hacia un lado, paralelo al suelo.",
+      "Contrae el abdomen y los glúteos para que los hombros, las caderas y los tobillos se muevan en bloque.",
+      "Flexiona los codos para bajar el pecho manteniendo el cuerpo en línea recta.",
+      "Mantén la cabeza alineada con la columna mientras flexionas los codos.",
+      "Empuja hacia arriba hasta estirar los brazos, manteniendo la alineación del cuerpo."
+    ]
+  },
+  {
+    "exercise_id": "13VW2VO",
+    "name": "weighted stretch lunge",
+    "name_es": "Zancada con estiramiento y peso",
+    "gif_url": "https://static.exercisedb.dev/media/13VW2VO.gif",
+    "body_parts": [
+      "upper legs"
+    ],
+    "body_parts_es": [
+      "Piernas"
+    ],
+    "equipments": [
+      "weighted"
+    ],
+    "equipments_es": [
+      "Con peso"
+    ],
+    "target_muscles": [
+      "glutes"
+    ],
+    "target_muscles_es": [
+      "Glúteos"
+    ],
+    "secondary_muscles": [
+      "quadriceps",
+      "hamstrings",
+      "calves"
+    ],
+    "secondary_muscles_es": [
+      "Cuádriceps",
+      "Isquiotibiales",
+      "Gemelos"
+    ],
+    "instructions": [
+      "Stand and set your feet about shoulder width.",
+      "Step forward with your right foot, with your spine steady.",
+      "Settle into the starting position and take an easy breath before moving deeper.",
+      "Ease toward the stretch until you feel mild tension; keep breathing and avoid bouncing.",
+      "Stay in a mild stretch rather than pulling farther with momentum.",
+      "Hold the position with steady breathing, then release gently; repeat on the other side if needed."
+    ],
+    "instructions_es": [
+      "Párate con los pies separados aproximadamente al ancho de los hombros.",
+      "Da un paso adelante con el pie derecho, manteniendo la columna estable.",
+      "Adopta la posición inicial y respira con tranquilidad antes de profundizar en el movimiento.",
+      "Desciende suavemente hacia el estiramiento hasta sentir una tensión leve; continúa respirando y evita rebotar.",
+      "Mantén un estiramiento suave en lugar de forzarlo más con impulso.",
+      "Sostén la posición respirando de forma constante y luego relaja lentamente; repite del otro lado si es necesario."
+    ]
+  },
+  {
+    "exercise_id": "17bqEXD",
+    "name": "Seated Calf Stretch",
+    "name_es": "Estiramiento de gemelos sentado",
+    "gif_url": "https://static.exercisedb.dev/media/17bqEXD.gif",
+    "body_parts": [
+      "lower legs"
+    ],
+    "body_parts_es": [
+      "Piernas"
+    ],
+    "equipments": [
+      "bodyweight"
+    ],
+    "equipments_es": [
+      "Peso corporal"
+    ],
+    "target_muscles": [
+      "calves"
+    ],
+    "target_muscles_es": [
+      "Gemelos"
+    ],
+    "secondary_muscles": [
+      "hamstrings"
+    ],
+    "secondary_muscles_es": [
+      "Isquiotibiales"
+    ],
+    "instructions": [
+      "Take a seat on the edge of a chair or bench with your feet planted.",
+      "Reach one leg straight out in front of you, keeping your heel on the ground.",
+      "Settle into the starting position and take an easy breath before moving deeper.",
+      "Ease the heel down and shift until the calf stretches; keep the foot pointed ahead.",
+      "Stay in a mild stretch rather than pulling farther with momentum.",
+      "Hold the position with steady breathing, then release gently; repeat on the other side if needed."
+    ],
+    "instructions_es": [
+      "Siéntate en el borde de una silla o banco con los pies apoyados en el suelo.",
+      "Extiende una pierna hacia adelante manteniendo el talón apoyado en el suelo.",
+      "Adopta la posición inicial y respira con tranquilidad antes de profundizar en el movimiento.",
+      "Desciende el talón y ajusta la postura hasta sentir el estiramiento en el gemelo; mantén el pie apuntando hacia adelante.",
+      "Mantén un estiramiento suave en lugar de forzarlo más con impulso.",
+      "Sostén la posición respirando de forma constante y luego relaja lentamente; repite del otro lado si es necesario."
+    ]
+  },
+  {
+    "exercise_id": "17lJ1kr",
+    "name": "Machine Lying Leg Curl",
+    "name_es": "Curl de piernas acostado en máquina",
+    "gif_url": "https://static.exercisedb.dev/media/17lJ1kr.gif",
+    "body_parts": [
+      "upper legs"
+    ],
+    "body_parts_es": [
+      "Piernas"
+    ],
+    "equipments": [
+      "leverage machine"
+    ],
+    "equipments_es": [
+      "Máquina de palanca"
+    ],
+    "target_muscles": [
+      "hamstrings"
+    ],
+    "target_muscles_es": [
+      "Isquiotibiales"
+    ],
+    "secondary_muscles": [
+      "calves"
+    ],
+    "secondary_muscles_es": [
+      "Pantorrillas"
+    ],
+    "instructions": [
+      "Set the machine to fit your body and select the desired weight.",
+      "Position yourself face down on the machine with your legs straight and your heels against the padded lever.",
+      "Line the knees up with the machine or bench edge before starting the curl.",
+      "Bend your knees to draw the pad toward you without lifting your hips from the support.",
+      "Keep the hips still while the knees bend.",
+      "Ease back to the start before repeating."
+    ],
+    "instructions_es": [
+      "Ajusta la máquina a tu estatura y selecciona el peso deseado.",
+      "Colócate boca abajo en la máquina con las piernas estiradas y los talones apoyados contra el rodillo acolchado.",
+      "Alinea tus rodillas con el borde de la máquina o del banco antes de comenzar el movimiento.",
+      "Flexiona las rodillas para acercar el rodillo hacia ti sin levantar la cadera del soporte.",
+      "Mantén la cadera fija mientras doblas las rodillas.",
+      "Regresa lentamente a la posición inicial antes de repetir."
+    ]
+  }
+]
