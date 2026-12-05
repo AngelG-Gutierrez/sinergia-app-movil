@@ -1,5 +1,5 @@
 import { Stack, useRouter } from 'expo-router';
-import { ArrowLeft, Calendar, ChevronRight, ClipboardList, Dumbbell, Mail, Plus, User } from 'lucide-react-native';
+import { ArrowLeft, Calendar, ClipboardList, Mail, User } from 'lucide-react-native';
 import { ActivityIndicator, Modal, ScrollView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCreateMedicalRecord } from '../hooks/useCreateMedicalRecord';
@@ -176,6 +176,7 @@ export function CreateMedicalRecordView() {
             editable={isEditable}
           />
 
+          {/*Funcionalidad a futuro
           <View style={styles.sectionTitleRow}>
             <Dumbbell color="#000000" size={20} />
             <Text style={styles.sectionTitle}>Prescripciones</Text>
@@ -202,6 +203,7 @@ export function CreateMedicalRecordView() {
             <Plus color="#111827" size={20} style={{ marginRight: 6 }} />
             <Text style={styles.addMoreButtonText}>Añadir más prescripciones</Text>
           </TouchableOpacity>
+          */}
 
           <TouchableOpacity
             style={[styles.createButton, !isEditable && { opacity: 0.6 }]}

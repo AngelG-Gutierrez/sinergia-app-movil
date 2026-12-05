@@ -259,7 +259,7 @@ export function usePrescriptionsAdmin() {
     currentPage * PAGE_SIZE,
   );
 
-  const recentPatients = patients.slice(0, 5);
+  const recentPatients = patients.slice(0, 3);
 
   const handleSearch = (value: string) => {
     setSearchQuery(value);

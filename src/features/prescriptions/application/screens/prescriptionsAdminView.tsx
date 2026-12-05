@@ -1,13 +1,16 @@
 import {
+  Calendar,
   ChevronLeft,
   ChevronRight,
   CirclePlus,
   Dumbbell,
+  FileText,
   Filter,
   HeartPulse,
   Search,
   ShieldUser,
   User,
+  Users,
   X,
 } from "lucide-react-native";
 import {
@@ -104,67 +107,112 @@ export function PrescriptionsAdminView() {
       <Modal
         visible={showAllPatients}
         transparent
-        animationType="slide"
+        animationType="fade"
         onRequestClose={() => setShowAllPatients(false)}
       >
         <View style={styles.overlay}>
-          <View style={styles.largeModal}>
-            <View style={styles.modalHeader}>
-              <View>
-                <Text style={styles.modalTitle}>
+          <View style={styles.apModalSheet}>
+            <View style={styles.apHeaderBanner}>
+              <View style={styles.apHeaderIconBox}>
+                <Users color="#2B7A9E" size={20} />
+              </View>
+
+              <View style={{ flex: 1 }}>
+                <Text style={styles.apModalTitle}>
                   Pacientes con prescripciones
                 </Text>
-                <Text style={styles.modalSubtitle}>
-                  Selecciona un paciente para editar sus ejercicios
+                <Text style={styles.apModalSubtitle}>
+                  Selecciona un paciente para ver o editar sus ejercicios
                 </Text>
               </View>
 
               <TouchableOpacity
-                style={styles.closeButton}
+                style={styles.apCloseBtn}
                 onPress={() => setShowAllPatients(false)}
+                activeOpacity={0.75}
               >
-                <X color="#111827" size={21} />
+                <X color="#374151" size={18} />
               </TouchableOpacity>
             </View>
 
-            <ScrollView showsVerticalScrollIndicator={false}>
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={[
+                styles.apScrollContent,
+                { paddingBottom: Math.max(insets.bottom, 16) },
+              ]}
+            >
               {patients.map((patient) => (
                 <TouchableOpacity
                   key={patient.id}
-                  style={styles.patientModalCard}
+                  style={styles.apPatientCard}
                   activeOpacity={0.8}
                   onPress={() => handleOpenPatient(patient)}
                 >
-                  <View style={styles.patientModalHeader}>
-                    <View style={styles.patientAvatar}>
-                      <User color="#2B7A9E" size={19} />
+                  <View style={styles.apPatientTopRow}>
+                    <View style={styles.apAvatarCircle}>
+                      <User color="#7DD3FC" size={20} />
                     </View>
 
                     <View style={{ flex: 1 }}>
-                      <Text style={styles.patientName}>{patient.name}</Text>
-                      <Text style={styles.patientId}>ID: {patient.id}</Text>
+                      <Text style={styles.apPatientName}>{patient.name}</Text>
+                      <Text style={styles.apPatientId} numberOfLines={1}>
+                        ID: {patient.id}
+                      </Text>
                     </View>
 
-                    <ChevronRight color="#2B7A9E" size={22} />
+                    <View style={styles.apArrowCircle}>
+                      <ChevronRight color="#FFFFFF" size={18} />
+                    </View>
                   </View>
 
-                  <Text style={styles.exerciseListLabel}>
-                    Ejercicios asignados ({patient.exercisesCount})
-                  </Text>
+                  <View style={styles.apExercisesSection}>
+                    <View style={styles.apExercisesHeader}>
+                      <Text style={styles.apExercisesLabel}>
+                        EJERCICIOS ASIGNADOS
+                      </Text>
+                      <View style={styles.apCountBadge}>
+                        <Text style={styles.apCountBadgeText}>
+                          {patient.exercisesCount}
+                        </Text>
+                      </View>
+                    </View>
 
-                  {patient.prescriptions.map((prescription) => (
-                    <Text key={prescription.id} style={styles.exerciseListItem}>
-                      • {prescription.exerciseName}
-                    </Text>
-                  ))}
+                    {patient.prescriptions.length > 0 ? (
+                      <View style={styles.apChipsList}>
+                        {patient.prescriptions.map((prescription) => (
+                          <View key={prescription.id} style={styles.apExerciseChip}>
+                            <View style={styles.apChipDot} />
+                            <Text style={styles.apExerciseChipText} numberOfLines={1}>
+                              {prescription.exerciseName}
+                            </Text>
+                          </View>
+                        ))}
+                      </View>
+                    ) : (
+                      <Text style={styles.apNoExercisesText}>
+                        Sin ejercicios registrados
+                      </Text>
+                    )}
+                  </View>
                 </TouchableOpacity>
               ))}
 
               {patients.length === 0 && (
-                <Text style={styles.emptyText}>
-                  No hay pacientes con prescripciones.
-                </Text>
+                <View style={styles.pdEmptyCard}>
+                  <Text style={styles.emptyText}>
+                    No hay pacientes con prescripciones.
+                  </Text>
+                </View>
               )}
+
+              <TouchableOpacity
+                style={styles.apFooterCloseBtn}
+                activeOpacity={0.85}
+                onPress={() => setShowAllPatients(false)}
+              >
+                <Text style={styles.primaryButtonText}>Cerrar</Text>
+              </TouchableOpacity>
             </ScrollView>
           </View>
         </View>
@@ -174,24 +222,29 @@ export function PrescriptionsAdminView() {
       <Modal
         visible={Boolean(selectedPatient)}
         transparent
-        animationType="slide"
+        animationType="fade"
         onRequestClose={handleClosePatientDetails}
       >
         <View style={styles.overlay}>
-          <View style={styles.largeModal}>
-            <View style={styles.modalHeader}>
+          <View style={styles.pdModalSheet}>
+            <View style={styles.pdHeaderBanner}>
+              <View style={styles.pdHeaderIconBox}>
+                <User color="#2B7A9E" size={20} />
+              </View>
+
               <View style={{ flex: 1 }}>
-                <Text style={styles.modalTitle}>Detalle del paciente</Text>
-                <Text style={styles.modalSubtitle}>
-                  Información y ejercicios asignados
+                <Text style={styles.pdModalTitle}>Detalle del paciente</Text>
+                <Text style={styles.pdModalSubtitle}>
+                  Perfil clínico y ejercicios prescritos
                 </Text>
               </View>
 
               <TouchableOpacity
-                style={styles.closeButton}
+                style={styles.pdCloseBtn}
                 onPress={handleClosePatientDetails}
+                activeOpacity={0.75}
               >
-                <X color="#111827" size={21} />
+                <X color="#374151" size={18} />
               </TouchableOpacity>
             </View>
 
@@ -203,89 +256,154 @@ export function PrescriptionsAdminView() {
                 </Text>
               </View>
             ) : patientDetails ? (
-              <ScrollView showsVerticalScrollIndicator={false}>
-                {/* Información del paciente */}
-                <View style={styles.patientInfoCard}>
-                  <View style={styles.patientAvatar}>
-                    <User color="#2B7A9E" size={23} />
+              <ScrollView
+                showsVerticalScrollIndicator={false}
+                contentContainerStyle={[
+                  styles.pdScrollContent,
+                  { paddingBottom: Math.max(insets.bottom, 16) },
+                ]}
+              >
+                {/* Tarjeta de perfil */}
+                <View style={styles.pdProfileCard}>
+                  <View style={styles.pdProfileRow}>
+                    <View style={styles.pdAvatarCircle}>
+                      <User color="#FFFFFF" size={22} />
+                    </View>
+
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.pdPatientName}>
+                        {patientDetails.name}
+                      </Text>
+
+                      <View style={styles.pdAgeBadge}>
+                        <Text style={styles.pdAgeBadgeText}>
+                          Edad: {patientDetails.age} años
+                        </Text>
+                      </View>
+                    </View>
+                  </View>
+
+                  <View style={styles.pdIdRow}>
+                    <Text style={styles.pdMetaCaption}>ID</Text>
+                    <Text style={styles.pdMonoId} numberOfLines={1}>
+                      {patientDetails.id}
+                    </Text>
+                  </View>
+                </View>
+
+                {/* Botón de expediente médico */}
+                <TouchableOpacity
+                  style={[
+                    styles.pdRecordBanner,
+                    !patientDetails.hasMedicalRecord &&
+                      styles.pdRecordBannerDisabled,
+                  ]}
+                  activeOpacity={0.8}
+                  disabled={
+                    isLoadingMedicalRecord || !patientDetails.hasMedicalRecord
+                  }
+                  onPress={handleViewMedicalRecord}
+                >
+                  <View
+                    style={[
+                      styles.pdRecordIconWrap,
+                      !patientDetails.hasMedicalRecord &&
+                        styles.pdRecordIconWrapDisabled,
+                    ]}
+                  >
+                    <HeartPulse
+                      color={
+                        patientDetails.hasMedicalRecord ? "#2B7A9E" : "#6B7280"
+                      }
+                      size={18}
+                    />
                   </View>
 
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.patientName}>
-                      {patientDetails.name}
+                    <Text
+                      style={[
+                        styles.pdRecordTitle,
+                        !patientDetails.hasMedicalRecord &&
+                          styles.pdRecordTitleDisabled,
+                      ]}
+                    >
+                      {patientDetails.hasMedicalRecord
+                        ? "Ver expediente médico"
+                        : "Sin expediente médico"}
                     </Text>
-                    <Text style={styles.patientId}>
-                      ID: {patientDetails.id}
+                    <Text style={styles.pdRecordSub}>
+                      {isLoadingMedicalRecord
+                        ? "Consultando expediente..."
+                        : patientDetails.hasMedicalRecord
+                          ? "Consultar diagnóstico y evolución"
+                          : "Aún no registrado para este paciente"}
                     </Text>
-                    <Text style={styles.patientAge}>
-                      Edad: {patientDetails.age} años
+                  </View>
+
+                  {isLoadingMedicalRecord ? (
+                    <ActivityIndicator size="small" color="#2B7A9E" />
+                  ) : patientDetails.hasMedicalRecord ? (
+                    <View style={styles.pdArrowCircle}>
+                      <ChevronRight color="#FFFFFF" size={18} />
+                    </View>
+                  ) : null}
+                </TouchableOpacity>
+
+                {/* Encabezado de ejercicios */}
+                <View style={styles.pdExercisesHeader}>
+                  <Text style={styles.pdSectionTitle}>Ejercicios asignados</Text>
+                  <View style={styles.pdCountPill}>
+                    <Text style={styles.pdCountPillText}>
+                      {patientPrescriptions.length}
                     </Text>
                   </View>
                 </View>
 
-                {/* Expediente médico */}
-                <TouchableOpacity
-                  style={[
-                    styles.medicalRecordButton,
-                    !patientDetails.hasMedicalRecord &&
-                      styles.medicalRecordButtonDisabled,
-                  ]}
-                  disabled={isLoadingMedicalRecord}
-                  onPress={handleViewMedicalRecord}
-                >
-                  <HeartPulse color="#FFFFFF" size={19} />
-                  <Text style={styles.medicalRecordButtonText}>
-                    {patientDetails.hasMedicalRecord
-                      ? "Ver expediente médico"
-                      : "No cuenta con expediente médico"}
-                  </Text>
-                </TouchableOpacity>
-
-                {/* Ejercicios */}
-                <View style={styles.patientExercisesHeader}>
-                  <Text style={styles.patientExercisesTitle}>
-                    Ejercicios asignados
-                  </Text>
-
-                  <Text style={styles.patientExercisesCount}>
-                    {patientPrescriptions.length}
-                  </Text>
-                </View>
-
                 {patientPrescriptions.length === 0 ? (
-                  <Text style={styles.emptyText}>
-                    Este paciente no tiene ejercicios asignados.
-                  </Text>
+                  <View style={styles.pdEmptyCard}>
+                    <Text style={styles.emptyText}>
+                      Este paciente no tiene ejercicios asignados.
+                    </Text>
+                  </View>
                 ) : (
                   patientPrescriptions.map((prescription) => (
                     <View
                       key={prescription.id}
-                      style={styles.prescriptionDetailCard}
+                      style={styles.pdPrescriptionCard}
                     >
-                      <View style={{ flex: 1 }}>
-                        <Text style={styles.prescriptionExerciseName}>
-                          {prescription.exerciseName}
-                        </Text>
+                      <Text style={styles.pdExerciseTitle}>
+                        {prescription.exerciseName}
+                      </Text>
 
-                        <Text style={styles.prescriptionFrequency}>
-                          Frecuencia: {prescription.frequency}
-                        </Text>
+                      <View style={styles.pdChipsRow}>
+                        <View style={styles.pdInfoChip}>
+                          <Text style={styles.pdInfoChipLabel}>Frecuencia:</Text>
+                          <Text style={styles.pdInfoChipValue}>
+                            {prescription.frequency}
+                          </Text>
+                        </View>
 
                         {prescription.duration ? (
-                          <Text style={styles.prescriptionFrequency}>
-                            Duración: {prescription.duration}
-                          </Text>
+                          <View style={styles.pdInfoChip}>
+                            <Text style={styles.pdInfoChipLabel}>Duración:</Text>
+                            <Text style={styles.pdInfoChipValue}>
+                              {prescription.duration}
+                            </Text>
+                          </View>
                         ) : null}
 
-                        <Text style={styles.prescriptionFrequency}>
-                          Material:{" "}
-                          {prescription.equipment || "No especificado"}
-                        </Text>
+                        <View style={styles.pdInfoChip}>
+                          <Text style={styles.pdInfoChipLabel}>Material:</Text>
+                          <Text style={styles.pdInfoChipValue}>
+                            {prescription.equipment || "No especificado"}
+                          </Text>
+                        </View>
                       </View>
 
-                      <View style={styles.prescriptionActions}>
+                      <View style={styles.pdActionsRow}>
                         <TouchableOpacity
-                          style={styles.editPrescriptionButton}
+                          style={styles.pdEditBtn}
+                          activeOpacity={0.8}
                           onPress={() =>
                             handleEditPrescription(
                               patientDetails.id,
@@ -293,25 +411,30 @@ export function PrescriptionsAdminView() {
                             )
                           }
                         >
-                          <Text style={styles.editPrescriptionButtonText}>
-                            Editar
-                          </Text>
+                          <Text style={styles.pdEditBtnText}>Editar</Text>
                         </TouchableOpacity>
 
                         <TouchableOpacity
-                          style={styles.deletePrescriptionButton}
+                          style={styles.pdDeleteBtn}
+                          activeOpacity={0.8}
                           onPress={() =>
                             handleDeletePrescription(prescription.id)
                           }
                         >
-                          <Text style={styles.deletePrescriptionButtonText}>
-                            Eliminar
-                          </Text>
+                          <Text style={styles.pdDeleteBtnText}>Eliminar</Text>
                         </TouchableOpacity>
                       </View>
                     </View>
                   ))
                 )}
+
+                <TouchableOpacity
+                  style={styles.pdFooterCloseBtn}
+                  activeOpacity={0.85}
+                  onPress={handleClosePatientDetails}
+                >
+                  <Text style={styles.primaryButtonText}>Cerrar</Text>
+                </TouchableOpacity>
               </ScrollView>
             ) : (
               <Text style={styles.emptyText}>
@@ -516,151 +639,100 @@ export function PrescriptionsAdminView() {
         </View>
       </Modal>
 
+      {/* Modal: expediente médico */}
       <Modal
         transparent
         visible={showMedicalRecord}
-        animationType="slide"
+        animationType="fade"
         onRequestClose={() => setShowMedicalRecord(false)}
       >
-        <View
-          style={{
-            flex: 1,
-            backgroundColor: "rgba(0,0,0,0.5)",
-            justifyContent: "center",
-            alignItems: "center",
-            padding: 20,
-          }}
-        >
-          <View
-            style={{
-              backgroundColor: "#FFFFFF",
-              borderRadius: 20,
-              padding: 20,
-              width: "100%",
-              maxHeight: "80%",
-            }}
-          >
-            {/* Encabezado */}
-            <View
-              style={{
-                flexDirection: "row",
-                justifyContent: "space-between",
-                alignItems: "center",
-                marginBottom: 18,
-              }}
-            >
-              <View style={{ flex: 1 }}>
-                <Text
-                  style={{
-                    fontSize: 19,
-                    fontWeight: "bold",
-                    color: "#111827",
-                  }}
-                >
-                  Expediente médico
-                </Text>
+        <View style={styles.overlay}>
+          <View style={styles.mrModalSheet}>
+            <View style={styles.mrHeaderBanner}>
+              <View style={styles.mrHeaderIconBox}>
+                <FileText color="#2B7A9E" size={20} />
+              </View>
 
-                <Text
-                  style={{
-                    fontSize: 12,
-                    color: "#6B7280",
-                    marginTop: 4,
-                  }}
-                >
-                  {patientDetails?.name}
+              <View style={{ flex: 1 }}>
+                <Text style={styles.mrModalTitle}>Expediente médico</Text>
+                <Text style={styles.mrModalSubtitle} numberOfLines={1}>
+                  {patientDetails?.name || "Paciente"}
                 </Text>
               </View>
 
               <TouchableOpacity
+                style={styles.mrCloseBtn}
                 onPress={() => setShowMedicalRecord(false)}
-                style={{ padding: 5 }}
+                activeOpacity={0.75}
               >
-                <X color="#111827" size={23} />
+                <X color="#374151" size={18} />
               </TouchableOpacity>
             </View>
 
-            {selectedMedicalRecord && (
-              <ScrollView showsVerticalScrollIndicator={false}>
-                <Text
-                  style={{
-                    fontSize: 12,
-                    fontWeight: "bold",
-                    color: "#2B7A9E",
-                    marginBottom: 5,
-                  }}
-                >
-                  DIAGNÓSTICO
-                </Text>
+            {selectedMedicalRecord ? (
+              <ScrollView
+                showsVerticalScrollIndicator={false}
+                contentContainerStyle={[
+                  styles.mrScrollContent,
+                  { paddingBottom: Math.max(insets.bottom, 16) },
+                ]}
+              >
+                <View style={styles.mrBlockCard}>
+                  <View style={styles.mrBlockBadge}>
+                    <Text style={styles.mrBlockLabel}>DIAGNÓSTICO</Text>
+                  </View>
+                  <Text style={styles.mrBlockBody}>
+                    {selectedMedicalRecord.diagnosis ||
+                      "Sin información registrada."}
+                  </Text>
+                </View>
 
-                <Text
-                  style={{
-                    fontSize: 14,
-                    color: "#374151",
-                    lineHeight: 21,
-                    marginBottom: 16,
-                  }}
-                >
-                  {selectedMedicalRecord.diagnosis ||
-                    "Sin información registrada."}
-                </Text>
+                <View style={styles.mrBlockCard}>
+                  <View style={styles.mrBlockBadge}>
+                    <Text style={styles.mrBlockLabel}>ANTECEDENTES</Text>
+                  </View>
+                  <Text style={styles.mrBlockBody}>
+                    {selectedMedicalRecord.history ||
+                      "Sin información registrada."}
+                  </Text>
+                </View>
 
-                <Text
-                  style={{
-                    fontSize: 12,
-                    fontWeight: "bold",
-                    color: "#2B7A9E",
-                    marginBottom: 5,
-                  }}
-                >
-                  ANTECEDENTES
-                </Text>
+                <View style={styles.mrBlockCard}>
+                  <View style={styles.mrBlockBadge}>
+                    <Text style={styles.mrBlockLabel}>
+                      EVOLUCIÓN Y OBSERVACIONES
+                    </Text>
+                  </View>
+                  <Text style={styles.mrBlockBody}>
+                    {selectedMedicalRecord.evolution ||
+                      "Sin información registrada."}
+                  </Text>
+                </View>
 
-                <Text
-                  style={{
-                    fontSize: 14,
-                    color: "#374151",
-                    lineHeight: 21,
-                    marginBottom: 16,
-                  }}
-                >
-                  {selectedMedicalRecord.history ||
-                    "Sin información registrada."}
-                </Text>
+                <View style={styles.mrDateCard}>
+                  <Calendar color="#2B7A9E" size={17} />
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.mrDateCaption}>FECHA DE REGISTRO</Text>
+                    <Text style={styles.mrDateValue}>
+                      {formatPrescriptionDate(selectedMedicalRecord.createdAt)}
+                    </Text>
+                  </View>
+                </View>
 
-                <Text
-                  style={{
-                    fontSize: 12,
-                    fontWeight: "bold",
-                    color: "#2B7A9E",
-                    marginBottom: 5,
-                  }}
+                <TouchableOpacity
+                  style={styles.mrFooterCloseBtn}
+                  activeOpacity={0.85}
+                  onPress={() => setShowMedicalRecord(false)}
                 >
-                  EVOLUCIÓN Y OBSERVACIONES
-                </Text>
-
-                <Text
-                  style={{
-                    fontSize: 14,
-                    color: "#374151",
-                    lineHeight: 21,
-                    marginBottom: 16,
-                  }}
-                >
-                  {selectedMedicalRecord.evolution ||
-                    "Sin información registrada."}
-                </Text>
-
-                <Text
-                  style={{
-                    fontSize: 11,
-                    color: "#9CA3AF",
-                    marginTop: 5,
-                  }}
-                >
-                  Fecha de registro:{" "}
-                  {formatPrescriptionDate(selectedMedicalRecord.createdAt)}
-                </Text>
+                  <Text style={styles.primaryButtonText}>Cerrar</Text>
+                </TouchableOpacity>
               </ScrollView>
+            ) : (
+              <View style={styles.pdEmptyCard}>
+                <Text style={styles.emptyText}>
+                  No hay información del expediente disponible.
+                </Text>
+              </View>
             )}
           </View>
         </View>
@@ -694,7 +766,8 @@ export function PrescriptionsAdminView() {
               </Text>
             </View>
 
-            {patients.length > 5 && (
+            {/*Esto decide cuando aparece este boton para abrir el modal de Todos los pacientes con prescripciones*/}
+            {patients.length > 3 && (
               <TouchableOpacity onPress={() => setShowAllPatients(true)}>
                 <Text style={styles.seeAllText}>
                   Ver todos {">"}
@@ -770,7 +843,6 @@ export function PrescriptionsAdminView() {
           </TouchableOpacity>
         </View>
 
-        <View style={styles.line}></View>
         <Text style={styles.catalogTitle}>Ejercicios disponibles</Text>
         {/* Buscador */}
         <View style={styles.searchContainer}>
@@ -912,13 +984,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     paddingTop: 10,
   },
-  line: {
-    backgroundColor: "#000000",
-    width: "100%",
-    height: 1,
-    marginBottom: 15,
-    marginTop: 5,
-  },
   introRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -1020,9 +1085,9 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
   },
   inlineLoading: {
-    paddingVertical: 16,
+    paddingVertical: 24,
     alignItems: "center",
-    gap: 7,
+    gap: 8,
   },
   inlineLoadingText: {
     fontSize: 13,
@@ -1221,13 +1286,6 @@ const styles = StyleSheet.create({
     padding: 22,
     alignItems: "center",
   },
-  largeModal: {
-    width: "100%",
-    maxHeight: "85%",
-    backgroundColor: "#FFFFFF",
-    borderRadius: 20,
-    padding: 17,
-  },
   detailModal: {
     width: "100%",
     maxHeight: "88%",
@@ -1256,7 +1314,7 @@ const styles = StyleSheet.create({
   modalSubtitle: {
     color: "#6B7280",
     fontSize: 11,
-    marginTop: 3,
+    marginTop: 2,
   },
   closeButton: {
     width: 34,
@@ -1275,9 +1333,9 @@ const styles = StyleSheet.create({
   },
   primaryButton: {
     backgroundColor: "#2B7A9E",
-    borderRadius: 11,
+    borderRadius: 12,
     paddingHorizontal: 18,
-    paddingVertical: 12,
+    paddingVertical: 13,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -1285,47 +1343,6 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontWeight: "bold",
     fontSize: 13,
-  },
-  patientModalCard: {
-    backgroundColor: "#F3F7F9",
-    borderRadius: 13,
-    padding: 12,
-    marginBottom: 10,
-  },
-  patientModalHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 9,
-  },
-  patientAvatar: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: "#CBE5FF",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  patientName: {
-    color: "#111827",
-    fontSize: 13,
-    fontWeight: "bold",
-  },
-  patientId: {
-    color: "#64748B",
-    fontSize: 10,
-    marginTop: 2,
-  },
-  exerciseListLabel: {
-    color: "#2B7A9E",
-    fontSize: 11,
-    fontWeight: "bold",
-    marginTop: 12,
-    marginBottom: 4,
-  },
-  exerciseListItem: {
-    color: "#374151",
-    fontSize: 11,
-    marginTop: 3,
   },
   filterLabel: {
     color: "#111827",
@@ -1385,12 +1402,6 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     textTransform: "capitalize",
   },
-  detailCategory: {
-    color: "#2B7A9E",
-    fontSize: 12,
-    marginTop: 4,
-    textTransform: "capitalize",
-  },
   detailSectionTitle: {
     color: "#111827",
     fontWeight: "bold",
@@ -1426,113 +1437,548 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     lineHeight: 17,
   },
-  patientInfoCard: {
-    backgroundColor: "#F3F7F9",
-    borderRadius: 13,
-    padding: 13,
+
+  /* Estilos remodelados: Modal Todos los pacientes */
+  apModalSheet: {
+    width: "100%",
+    maxHeight: "88%",
+    backgroundColor: "#FFFFFF",
+    borderRadius: 22,
+    overflow: "hidden",
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+  },
+  apHeaderBanner: {
+    backgroundColor: "#F0F9FF",
+    paddingHorizontal: 18,
+    paddingVertical: 16,
     flexDirection: "row",
     alignItems: "center",
-    gap: 11,
-    marginBottom: 12,
+    gap: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: "#E0F2FE",
   },
-
-  patientAge: {
-    color: "#374151",
-    fontSize: 11,
-    marginTop: 4,
-  },
-
-  medicalRecordButton: {
-    backgroundColor: "#2B7A9E",
-    borderRadius: 10,
-    padding: 12,
-    flexDirection: "row",
+  apHeaderIconBox: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#BAE6FD",
     alignItems: "center",
     justifyContent: "center",
-    gap: 8,
-    marginBottom: 20,
   },
-
-  medicalRecordButtonDisabled: {
-    backgroundColor: "#9CA3AF",
-  },
-
-  medicalRecordButtonText: {
-    color: "#FFFFFF",
-    fontSize: 12,
+  apModalTitle: {
+    fontSize: 17,
     fontWeight: "bold",
+    color: "#111827",
+  },
+  apModalSubtitle: {
+    fontSize: 12,
+    color: "#4B5563",
+    marginTop: 2,
+  },
+  apCloseBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  apScrollContent: {
+    padding: 18,
+  },
+  apPatientCard: {
+    backgroundColor: "#1E293B",
+    borderRadius: 16,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: "#334155",
+    marginBottom: 12,
+  },
+  apPatientTopRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  apAvatarCircle: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: "#0F3A4D",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  apPatientName: {
+    fontSize: 15,
+    fontWeight: "bold",
+    color: "#F8FAFC",
+  },
+  apPatientId: {
+    fontSize: 11,
+    color: "#94A3B8",
+    fontFamily: "monospace",
+    marginTop: 2,
+  },
+  apArrowCircle: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: "#2B7A9E",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  apExercisesSection: {
+    marginTop: 12,
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: "#334155",
+  },
+  apExercisesHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 8,
+  },
+  apExercisesLabel: {
+    fontSize: 11,
+    fontWeight: "bold",
+    color: "#7DD3FC",
+    letterSpacing: 0.5,
+  },
+  apCountBadge: {
+    backgroundColor: "#0F3A4D",
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 10,
+  },
+  apCountBadgeText: {
+    fontSize: 11,
+    fontWeight: "bold",
+    color: "#7DD3FC",
+  },
+  apChipsList: {
+    gap: 6,
+  },
+  apExerciseChip: {
+    backgroundColor: "#0F172A",
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    borderWidth: 1,
+    borderColor: "#334155",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  apChipDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: "#7DD3FC",
+  },
+  apExerciseChipText: {
+    flex: 1,
+    fontSize: 12,
+    color: "#E2E8F0",
+    fontWeight: "500",
+    textTransform: "capitalize",
+  },
+  apNoExercisesText: {
+    fontSize: 12,
+    color: "#94A3B8",
+    fontStyle: "italic",
+  },
+  apFooterCloseBtn: {
+    backgroundColor: "#2B7A9E",
+    borderRadius: 12,
+    paddingVertical: 13,
+    alignItems: "center",
+    marginTop: 6,
   },
 
-  patientExercisesHeader: {
+  /* Estilos remodelados: Modal Detalle del paciente */
+  pdModalSheet: {
+    width: "100%",
+    maxHeight: "88%",
+    backgroundColor: "#FFFFFF",
+    borderRadius: 22,
+    overflow: "hidden",
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+  },
+  pdHeaderBanner: {
+    backgroundColor: "#F0F9FF",
+    paddingHorizontal: 18,
+    paddingVertical: 16,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: "#E0F2FE",
+  },
+  pdHeaderIconBox: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#BAE6FD",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  pdModalTitle: {
+    fontSize: 17,
+    fontWeight: "bold",
+    color: "#111827",
+  },
+  pdModalSubtitle: {
+    fontSize: 12,
+    color: "#4B5563",
+    marginTop: 2,
+  },
+  pdCloseBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  pdScrollContent: {
+    padding: 18,
+  },
+  pdProfileCard: {
+    backgroundColor: "#F9FAFB",
+    borderRadius: 16,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+    marginBottom: 12,
+  },
+  pdProfileRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  pdAvatarCircle: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: "#2B7A9E",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  pdPatientName: {
+    fontSize: 16,
+    fontWeight: "bold",
+    color: "#111827",
+    marginBottom: 6,
+  },
+  pdAgeBadge: {
+    alignSelf: "flex-start",
+    backgroundColor: "#E0F2FE",
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: 8,
+  },
+  pdAgeBadgeText: {
+    fontSize: 11,
+    fontWeight: "700",
+    color: "#2B7A9E",
+  },
+  pdIdRow: {
+    marginTop: 12,
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: "#E5E7EB",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 10,
+  },
+  pdMetaCaption: {
+    fontSize: 11,
+    fontWeight: "700",
+    color: "#6B7280",
+    letterSpacing: 0.5,
+  },
+  pdMonoId: {
+    flex: 1,
+    textAlign: "right",
+    fontSize: 11,
+    color: "#374151",
+    fontFamily: "monospace",
+  },
+  pdRecordBanner: {
+    backgroundColor: "#F0F9FF",
+    borderRadius: 16,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: "#BAE6FD",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    marginBottom: 18,
+  },
+  pdRecordBannerDisabled: {
+    backgroundColor: "#F9FAFB",
+    borderColor: "#E5E7EB",
+  },
+  pdRecordIconWrap: {
+    width: 38,
+    height: 38,
+    borderRadius: 11,
+    backgroundColor: "#FFFFFF",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  pdRecordIconWrapDisabled: {
+    backgroundColor: "#F3F4F6",
+  },
+  pdRecordTitle: {
+    fontSize: 13,
+    fontWeight: "bold",
+    color: "#111827",
+  },
+  pdRecordTitleDisabled: {
+    color: "#6B7280",
+  },
+  pdRecordSub: {
+    fontSize: 11,
+    color: "#4B5563",
+    marginTop: 2,
+  },
+  pdArrowCircle: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: "#2B7A9E",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  pdExercisesHeader: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     marginBottom: 10,
   },
-
-  patientExercisesTitle: {
+  pdSectionTitle: {
+    fontSize: 15,
+    fontWeight: "bold",
     color: "#111827",
+  },
+  pdCountPill: {
+    backgroundColor: "#2B7A9E",
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: 12,
+  },
+  pdCountPillText: {
+    fontSize: 12,
+    fontWeight: "bold",
+    color: "#FFFFFF",
+  },
+  pdEmptyCard: {
+    backgroundColor: "#F9FAFB",
+    borderRadius: 14,
+    padding: 18,
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+    marginBottom: 14,
+  },
+  pdPrescriptionCard: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 16,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+    marginBottom: 10,
+  },
+  pdExerciseTitle: {
     fontSize: 14,
     fontWeight: "bold",
+    color: "#111827",
+    textTransform: "capitalize",
+    marginBottom: 8,
   },
-
-  patientExercisesCount: {
-    color: "#2B7A9E",
+  pdChipsRow: {
+    gap: 6,
+    marginBottom: 12,
+  },
+  pdInfoChip: {
+    backgroundColor: "#F9FAFB",
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderWidth: 1,
+    borderColor: "#F3F4F6",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
+  pdInfoChipLabel: {
+    fontSize: 11,
+    fontWeight: "700",
+    color: "#6B7280",
+  },
+  pdInfoChipValue: {
+    flex: 1,
+    fontSize: 12,
+    color: "#111827",
+    fontWeight: "500",
+  },
+  pdActionsRow: {
+    flexDirection: "row",
+    gap: 8,
+  },
+  pdEditBtn: {
+    flex: 1,
+    backgroundColor: "#2B7A9E",
+    borderRadius: 10,
+    paddingVertical: 10,
+    alignItems: "center",
+  },
+  pdEditBtnText: {
+    color: "#FFFFFF",
     fontSize: 12,
     fontWeight: "bold",
   },
-
-  prescriptionDetailCard: {
-    backgroundColor: "#F3F7F9",
+  pdDeleteBtn: {
+    flex: 1,
+    backgroundColor: "#FEF2F2",
+    borderWidth: 1,
+    borderColor: "#FECACA",
+    borderRadius: 10,
+    paddingVertical: 10,
+    alignItems: "center",
+  },
+  pdDeleteBtnText: {
+    color: "#991B1B",
+    fontSize: 12,
+    fontWeight: "bold",
+  },
+  pdFooterCloseBtn: {
+    backgroundColor: "#2B7A9E",
     borderRadius: 12,
-    padding: 12,
-    marginBottom: 9,
+    paddingVertical: 13,
+    alignItems: "center",
+    marginTop: 8,
   },
 
-  prescriptionExerciseName: {
+  /* Estilos remodelados: Modal Expediente médico */
+  mrModalSheet: {
+    width: "100%",
+    maxHeight: "86%",
+    backgroundColor: "#FFFFFF",
+    borderRadius: 22,
+    overflow: "hidden",
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+  },
+  mrHeaderBanner: {
+    backgroundColor: "#F0F9FF",
+    paddingHorizontal: 18,
+    paddingVertical: 16,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: "#E0F2FE",
+  },
+  mrHeaderIconBox: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#BAE6FD",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  mrModalTitle: {
+    fontSize: 17,
+    fontWeight: "bold",
     color: "#111827",
+  },
+  mrModalSubtitle: {
+    fontSize: 12,
+    color: "#4B5563",
+    marginTop: 2,
+  },
+  mrCloseBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  mrScrollContent: {
+    padding: 18,
+  },
+  mrBlockCard: {
+    backgroundColor: "#F9FAFB",
+    borderRadius: 16,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+    marginBottom: 12,
+  },
+  mrBlockBadge: {
+    alignSelf: "flex-start",
+    backgroundColor: "#E0F2FE",
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 8,
+    marginBottom: 8,
+  },
+  mrBlockLabel: {
+    fontSize: 11,
+    fontWeight: "bold",
+    color: "#2B7A9E",
+    letterSpacing: 0.5,
+  },
+  mrBlockBody: {
+    fontSize: 13,
+    color: "#1F2937",
+    lineHeight: 20,
+  },
+  mrDateCard: {
+    backgroundColor: "#F0F9FF",
+    borderRadius: 14,
+    padding: 13,
+    borderWidth: 1,
+    borderColor: "#BAE6FD",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    marginBottom: 10,
+  },
+  mrDateCaption: {
+    fontSize: 10,
+    fontWeight: "bold",
+    color: "#6B7280",
+    letterSpacing: 0.5,
+  },
+  mrDateValue: {
     fontSize: 13,
     fontWeight: "bold",
-    textTransform: "capitalize",
+    color: "#111827",
+    marginTop: 2,
   },
-
-  prescriptionFrequency: {
-    color: "#64748B",
-    fontSize: 11,
-    marginTop: 4,
-  },
-
-  prescriptionActions: {
-    flexDirection: "row",
-    gap: 8,
-    marginTop: 12,
-  },
-
-  editPrescriptionButton: {
-    flex: 1,
+  mrFooterCloseBtn: {
     backgroundColor: "#2B7A9E",
-    borderRadius: 8,
-    paddingVertical: 9,
+    borderRadius: 12,
+    paddingVertical: 13,
     alignItems: "center",
-  },
-
-  editPrescriptionButtonText: {
-    color: "#FFFFFF",
-    fontSize: 11,
-    fontWeight: "bold",
-  },
-
-  deletePrescriptionButton: {
-    flex: 1,
-    backgroundColor: "#FEE2E2",
-    borderRadius: 8,
-    paddingVertical: 9,
-    alignItems: "center",
-  },
-
-  deletePrescriptionButtonText: {
-    color: "#B91C1C",
-    fontSize: 11,
-    fontWeight: "bold",
+    marginTop: 4,
   },
 });
