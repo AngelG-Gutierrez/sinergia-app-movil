@@ -87,11 +87,11 @@ const PHYSIO_SERVICES: PhysioServiceItem[] = [
 
 // Configura aquí WhatsApp (wa.link) y el número telefónico cuando los tengas listos.
 const CONTACT_CONFIG = {
-  whatsappUrl: "", // Ej.: "https://wa.link/xxxxxx"
+  whatsappUrl: "https://wa.link/hn2u9x",
   facebookUrl: "https://www.facebook.com/share/1WWzJ8mffT/",
   instagramUrl:
     "https://www.instagram.com/fisiosinergia12?lqvp=MTdsOXFieXRxbmgybQ==",
-  phoneNumber: "", // Ej.: "+522430000000"
+  phoneNumber: "+522431271086",
 };
 
 const formatToDdMmYyyy = (dateInput?: string | Date | null): string => {
