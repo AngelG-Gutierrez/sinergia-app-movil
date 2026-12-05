@@ -1,5 +1,6 @@
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import {
+  AlertTriangle,
   ArrowLeft,
   Clock,
   Dumbbell,
@@ -7,10 +8,11 @@ import {
   Repeat,
   Stethoscope,
 } from "lucide-react-native";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Image,
+  Modal,
   ScrollView,
   StatusBar,
   StyleSheet,
@@ -102,6 +104,8 @@ export function PrescriptionsDetailsView() {
   const { exercise, loading, isCompleting, handleComplete } =
     usePrescriptionDetails(prescriptionId);
   const { data: catalog = [] } = useExerciseCatalog(true);
+
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
 
   const { byId, byName } = useMemo(() => {
     const idMap = new Map<string, ExerciseCatalogItem>();
@@ -243,17 +247,59 @@ export function PrescriptionsDetailsView() {
           ]}
           activeOpacity={0.85}
           disabled={Boolean(exercise?.completed) || isCompleting}
-          onPress={handleComplete}
+          onPress={() => setShowConfirmModal(true)}
         >
           {isCompleting ? (
             <ActivityIndicator size="small" color="#FFFFFF" />
           ) : (
             <Text style={styles.completeButtonText}>
-              {exercise?.completed ? 'Completado' : 'Marcar como Completado'}
+              {exercise?.completed ? "Completado" : "Marcar como Completado"}
             </Text>
           )}
         </TouchableOpacity>
       </ScrollView>
+
+      <Modal
+        visible={showConfirmModal}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowConfirmModal(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalCard}>
+            <View style={styles.modalIconBox}>
+              <AlertTriangle color="#D97706" size={28} />
+            </View>
+
+            <Text style={styles.modalTitle}>¿Marcar como completado?</Text>
+            <Text style={styles.modalMessage}>
+              ¿Estás seguro de marcar como completado este ejercicio? Una vez
+              marcado, no se podrá revertir esta opción.
+            </Text>
+
+            <View style={styles.modalActions}>
+              <TouchableOpacity
+                style={styles.modalCancelButton}
+                activeOpacity={0.8}
+                onPress={() => setShowConfirmModal(false)}
+              >
+                <Text style={styles.modalCancelText}>Cancelar</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.modalConfirmButton}
+                activeOpacity={0.8}
+                onPress={() => {
+                  setShowConfirmModal(false);
+                  handleComplete();
+                }}
+              >
+                <Text style={styles.modalConfirmText}>Sí, completar</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -406,7 +452,82 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
   },
   completedButton: {
-    backgroundColor: "#15803D", 
+    backgroundColor: "#15803D",
     opacity: 0.9,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(17, 24, 39, 0.55)",
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: 24,
+  },
+  modalCard: {
+    width: "100%",
+    backgroundColor: "#FFFFFF",
+    borderRadius: 20,
+    padding: 22,
+    alignItems: "center",
+    elevation: 6,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+  },
+  modalIconBox: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: "#FEF3C7",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 14,
+  },
+  modalTitle: {
+    fontSize: 18,
+    fontWeight: "bold",
+    color: "#111827",
+    textAlign: "center",
+    marginBottom: 8,
+  },
+  modalMessage: {
+    fontSize: 14,
+    color: "#4B5563",
+    textAlign: "center",
+    lineHeight: 20,
+    marginBottom: 22,
+  },
+  modalActions: {
+    flexDirection: "row",
+    gap: 12,
+    width: "100%",
+  },
+  modalCancelButton: {
+    flex: 1,
+    height: 46,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#D1D5DB",
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#F9FAFB",
+  },
+  modalCancelText: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#374151",
+  },
+  modalConfirmButton: {
+    flex: 1,
+    height: 46,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#2B7A9E",
+  },
+  modalConfirmText: {
+    fontSize: 14,
+    fontWeight: "bold",
+    color: "#FFFFFF",
   },
 });

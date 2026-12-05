@@ -1,8 +1,15 @@
 import { Stack, useRouter } from "expo-router";
-import { ChevronRight, ClipboardList, Dumbbell } from "lucide-react-native";
-import { useMemo } from "react";
+import {
+  CheckCircle2,
+  ChevronRight,
+  ClipboardList,
+  Dumbbell,
+  X,
+} from "lucide-react-native";
+import { useMemo, useState } from "react";
 import {
   ActivityIndicator,
+  Modal,
   ScrollView,
   StatusBar,
   StyleSheet,
@@ -72,8 +79,10 @@ function resolveSpanishOnly(
 export function PrescriptionsView() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { exercises, loading, totalExercises, latestDate } = usePrescriptions();
+  const { exercises, loading } = usePrescriptions();
   const { data: catalog = [] } = useExerciseCatalog(true);
+
+  const [showPendingModal, setShowPendingModal] = useState(false);
 
   const { byId, byName } = useMemo(() => {
     const idMap = new Map<string, ExerciseCatalogItem>();
@@ -93,6 +102,13 @@ export function PrescriptionsView() {
 
     return { byId: idMap, byName: nameMap };
   }, [catalog]);
+
+  const pendingExercises = useMemo(
+    () => exercises.filter((item) => !item.completed),
+    [exercises],
+  );
+
+  const pendingCount = pendingExercises.length;
 
   return (
     <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
@@ -132,16 +148,21 @@ export function PrescriptionsView() {
 
           <View style={styles.planInfoRow}>
             <View>
-              <Text style={styles.planLabel}>Fecha de asignación</Text>
-              <Text style={styles.planValue}>{latestDate}</Text>
-            </View>
-            <View>
               <Text style={styles.planLabel}>Total de ejercicios</Text>
-              <Text style={styles.planValue}>{totalExercises} ejercicios</Text>
+              <Text style={styles.planValue}>
+                {pendingCount}{" "}
+                {pendingCount === 1
+                  ? "ejercicio pendiente"
+                  : "ejercicios pendientes"}
+              </Text>
             </View>
           </View>
 
-          <TouchableOpacity style={styles.planBtn} activeOpacity={0.85}>
+          <TouchableOpacity
+            style={styles.planBtn}
+            activeOpacity={0.85}
+            onPress={() => setShowPendingModal(true)}
+          >
             <Text style={styles.planBtnText}>Ver plan</Text>
           </TouchableOpacity>
         </View>
@@ -171,7 +192,19 @@ export function PrescriptionsView() {
                     </View>
 
                     <View style={styles.exerciseInfo}>
-                      <Text style={styles.exerciseTitle}>{titleEs}</Text>
+                      <View style={styles.exerciseTitleRow}>
+                        <Text style={styles.exerciseTitle} numberOfLines={1}>
+                          {titleEs}
+                        </Text>
+                        {item.completed && (
+                          <View style={styles.completedBadge}>
+                            <CheckCircle2 color="#15803D" size={13} />
+                            <Text style={styles.completedBadgeText}>
+                              Completado
+                            </Text>
+                          </View>
+                        )}
+                      </View>
                       <Text style={styles.exerciseDetails} numberOfLines={2}>
                         {item.frequency} - {descriptionEs}
                       </Text>
@@ -202,6 +235,97 @@ export function PrescriptionsView() {
           </View>
         )}
       </ScrollView>
+
+      {/* Modal de ejercicios pendientes */}
+      <Modal
+        visible={showPendingModal}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowPendingModal(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalCard}>
+            <View style={styles.modalHeader}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.modalTitle}>Ejercicios pendientes</Text>
+                <Text style={styles.modalSubtitle}>
+                  {pendingCount === 0
+                    ? "¡Completaste todos los ejercicios de tu plan!"
+                    : `Te faltan ${pendingCount} ${
+                        pendingCount === 1 ? "ejercicio" : "ejercicios"
+                      } por completar.`}
+                </Text>
+              </View>
+              <TouchableOpacity
+                style={styles.modalCloseBtn}
+                activeOpacity={0.8}
+                onPress={() => setShowPendingModal(false)}
+              >
+                <X color="#374151" size={20} />
+              </TouchableOpacity>
+            </View>
+
+            <ScrollView
+              style={styles.modalList}
+              contentContainerStyle={styles.modalListContent}
+              showsVerticalScrollIndicator={false}
+            >
+              {pendingExercises.length > 0 ? (
+                pendingExercises.map((item) => {
+                  const { titleEs, descriptionEs } = resolveSpanishOnly(
+                    item,
+                    byId,
+                    byName,
+                  );
+
+                  return (
+                    <TouchableOpacity
+                      key={item.id}
+                      style={styles.modalItemCard}
+                      activeOpacity={0.8}
+                      onPress={() => {
+                        setShowPendingModal(false);
+                        router.push({
+                          pathname: "/(patient)/prescriptionsDetails",
+                          params: { prescriptionId: item.id },
+                        });
+                      }}
+                    >
+                      <View style={styles.modalItemIconBox}>
+                        <Dumbbell color="#237397" size={20} />
+                      </View>
+                      <View style={{ flex: 1 }}>
+                        <Text style={styles.modalItemTitle} numberOfLines={1}>
+                          {titleEs}
+                        </Text>
+                        <Text style={styles.modalItemSub} numberOfLines={2}>
+                          {item.frequency} - {descriptionEs}
+                        </Text>
+                      </View>
+                      <ChevronRight color="#237397" size={20} />
+                    </TouchableOpacity>
+                  );
+                })
+              ) : (
+                <View style={styles.emptyPendingBox}>
+                  <CheckCircle2 color="#15803D" size={36} />
+                  <Text style={styles.emptyPendingText}>
+                    No tienes ejercicios pendientes por realizar.
+                  </Text>
+                </View>
+              )}
+            </ScrollView>
+
+            <TouchableOpacity
+              style={styles.modalFooterBtn}
+              activeOpacity={0.85}
+              onPress={() => setShowPendingModal(false)}
+            >
+              <Text style={styles.modalFooterBtnText}>Cerrar</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -265,7 +389,7 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   planLabel: { fontSize: 11, color: "#E0F2FE", marginBottom: 2 },
-  planValue: { fontSize: 13, fontWeight: "bold", color: "#FFFFFF" },
+  planValue: { fontSize: 15, fontWeight: "bold", color: "#FFFFFF" },
   planBtn: {
     backgroundColor: "#F3F4F6",
     borderRadius: 10,
@@ -293,7 +417,32 @@ const styles = StyleSheet.create({
     marginRight: 14,
   },
   exerciseInfo: { flex: 1 },
-  exerciseTitle: { fontSize: 15, fontWeight: "bold", color: "#111827" },
+  exerciseTitleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginBottom: 2,
+  },
+  exerciseTitle: {
+    fontSize: 15,
+    fontWeight: "bold",
+    color: "#111827",
+    flexShrink: 1,
+  },
+  completedBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    backgroundColor: "#DCFCE7",
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 999,
+  },
+  completedBadgeText: {
+    fontSize: 11,
+    fontWeight: "bold",
+    color: "#15803D",
+  },
   exerciseDetails: { fontSize: 12, color: "#4B5563", marginVertical: 2 },
   actionArrow: {
     width: 36,
@@ -303,5 +452,108 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     marginLeft: 10,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(17, 24, 39, 0.55)",
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: 20,
+  },
+  modalCard: {
+    width: "100%",
+    maxHeight: "80%",
+    backgroundColor: "#FFFFFF",
+    borderRadius: 20,
+    padding: 18,
+    elevation: 6,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+  },
+  modalHeader: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
+    gap: 12,
+    marginBottom: 14,
+  },
+  modalTitle: {
+    fontSize: 18,
+    fontWeight: "bold",
+    color: "#111827",
+  },
+  modalSubtitle: {
+    fontSize: 13,
+    color: "#4B5563",
+    marginTop: 2,
+  },
+  modalCloseBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: "#F3F4F6",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  modalList: {
+    flexGrow: 0,
+    marginBottom: 14,
+  },
+  modalListContent: {
+    gap: 10,
+  },
+  modalItemCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    backgroundColor: "#F8FAFC",
+    borderRadius: 14,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+  },
+  modalItemIconBox: {
+    width: 40,
+    height: 40,
+    borderRadius: 10,
+    backgroundColor: "#E0F2FE",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  modalItemTitle: {
+    fontSize: 14,
+    fontWeight: "bold",
+    color: "#111827",
+  },
+  modalItemSub: {
+    fontSize: 12,
+    color: "#4B5563",
+    marginTop: 2,
+  },
+  emptyPendingBox: {
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 28,
+    gap: 10,
+  },
+  emptyPendingText: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#374151",
+    textAlign: "center",
+  },
+  modalFooterBtn: {
+    backgroundColor: "#237397",
+    borderRadius: 12,
+    height: 44,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  modalFooterBtnText: {
+    color: "#FFFFFF",
+    fontSize: 14,
+    fontWeight: "bold",
   },
 });
