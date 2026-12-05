@@ -99,7 +99,7 @@ export function PrescriptionsDetailsView() {
   const insets = useSafeAreaInsets();
 
   const { prescriptionId } = useLocalSearchParams<{ prescriptionId: string }>();
-  const { exercise, loading, handleComplete } =
+  const { exercise, loading, isCompleting, handleComplete } =
     usePrescriptionDetails(prescriptionId);
   const { data: catalog = [] } = useExerciseCatalog(true);
 
@@ -237,11 +237,21 @@ export function PrescriptionsDetailsView() {
         </View>
 
         <TouchableOpacity
-          style={styles.completeButton}
+          style={[
+            styles.completeButton,
+            exercise?.completed && styles.completedButton,
+          ]}
           activeOpacity={0.85}
+          disabled={Boolean(exercise?.completed) || isCompleting}
           onPress={handleComplete}
         >
-          <Text style={styles.completeButtonText}>Marcar como Completado</Text>
+          {isCompleting ? (
+            <ActivityIndicator size="small" color="#FFFFFF" />
+          ) : (
+            <Text style={styles.completeButtonText}>
+              {exercise?.completed ? 'Completado' : 'Marcar como Completado'}
+            </Text>
+          )}
         </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>
@@ -394,5 +404,9 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontSize: 15,
     fontWeight: "bold",
+  },
+  completedButton: {
+    backgroundColor: "#15803D", 
+    opacity: 0.9,
   },
 });

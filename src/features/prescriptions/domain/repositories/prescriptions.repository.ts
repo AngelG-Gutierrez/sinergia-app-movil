@@ -21,4 +21,5 @@ export interface PrescriptionsRepository {
   getPatientById(patientId: string): Promise<PatientRecordSummary>;
   getMedicalRecordByPatientId(patientId: string): Promise<MedicalRecordDetail>;
   getExerciseCatalog(): Promise<ExerciseCatalogItem[]>;
+  markAsCompleted(id: string): Promise<Prescription>;
 }

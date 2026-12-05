@@ -57,4 +57,8 @@ export class PrescriptionsRepositoryImpl implements PrescriptionsRepository {
   getExerciseCatalog(): Promise<ExerciseCatalogItem[]> {
     return this.datasource.getExerciseCatalog();
   }
+
+  markAsCompleted(id: string): Promise<Prescription> {
+    return this.datasource.markAsCompleted(id);
+  }
 }

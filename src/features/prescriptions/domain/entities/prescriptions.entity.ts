@@ -8,6 +8,8 @@ export interface Prescription {
   duration?: string | null;
   equipment?: string | null;
   mediaUrl?: string | null;
+  completed?: boolean;
+  submittingComplete?: boolean;
   createdAt?: string;
 }
 

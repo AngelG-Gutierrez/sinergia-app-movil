@@ -309,4 +309,8 @@ export class PrescriptionsDatasourceImpl implements PrescriptionsDatasource {
   async getExerciseCatalog(): Promise<ExerciseCatalogItem[]> {
     return mapLocalCatalog(rawExerciseCatalog);
   }
+
+  async markAsCompleted(id: string): Promise<Prescription> {
+    return httpClient.patch<Prescription>(`/prescriptions/${id}/complete`);
+  }
 }
