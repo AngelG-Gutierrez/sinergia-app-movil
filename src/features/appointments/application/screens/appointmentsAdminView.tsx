@@ -241,6 +241,22 @@ export function AppointmentsAdminView() {
     };
   }, [appointments]);
 
+  const nextAppointmentToday = useMemo(() => {
+    const todayKey = getDateKey(new Date());
+
+    const activeTodayAppointments = appointments
+      .filter(item => {
+        const parsed = new Date(item.date);
+        const isToday =
+          !Number.isNaN(parsed.getTime()) && getDateKey(parsed) === todayKey;
+
+        return isToday && item.status.toLowerCase() === 'activa';
+      })
+      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+
+    return activeTodayAppointments[0] || null;
+  }, [appointments]);
+
   const filteredAppointments = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
 
@@ -285,6 +301,10 @@ export function AppointmentsAdminView() {
     ? getStatusInfo(selectedAppointment.status)
     : null;
 
+  const nextAppointmentStatus = nextAppointmentToday
+    ? getStatusInfo(nextAppointmentToday.status)
+    : null;
+
   return (
     <SafeAreaView style={styles.container} edges={['left', 'right']}>
       <StatusBar barStyle="dark-content" backgroundColor="#CBE5FF" />
@@ -311,7 +331,7 @@ export function AppointmentsAdminView() {
         {/* Estadísticas */}
         <View style={styles.statsGrid}>
           <View style={styles.statCard}>
-            <Text style={styles.statHeaderLabel}>Citas hoy</Text>
+            <Text style={styles.statHeaderLabel}>Citas de hoy</Text>
             <Text style={styles.statNumber}>{statistics.today}</Text>
           </View>
 
@@ -331,11 +351,72 @@ export function AppointmentsAdminView() {
           </View>
         </View>
 
+        {/* Próxima cita del día */}
+        <View style={styles.nextAppointmentCard}>
+          <View style={styles.nextAppointmentHeader}>
+            <Calendar color="#2B7A9E" size={18} />
+            <Text style={styles.nextAppointmentTitle}>Próxima cita del día</Text>
+          </View>
+
+          {isLoading ? (
+            <ActivityIndicator color="#2B7A9E" style={{ paddingVertical: 14 }} />
+          ) : !nextAppointmentToday || !nextAppointmentStatus ? (
+            <View style={styles.noAppointmentsTodayBox}>
+              <Text style={styles.noAppointmentsTodayText}>Sin citas pendientes</Text>
+            </View>
+          ) : (
+            <TouchableOpacity
+              style={styles.nextAppointmentItem}
+              activeOpacity={0.8}
+              onPress={() => openAppointmentDetails(nextAppointmentToday)}
+            >
+              <View style={styles.appointmentInfo}>
+                <View style={styles.appointmentTopRow}>
+                  <View style={styles.codeBadge}>
+                    <Text style={styles.codeBadgeText}>
+                      #{nextAppointmentToday.id.slice(-6).toUpperCase()}
+                    </Text>
+                  </View>
+
+                  <View
+                    style={[
+                      styles.statusTag,
+                      { backgroundColor: nextAppointmentStatus.background },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.statusTagText,
+                        { color: nextAppointmentStatus.color },
+                      ]}
+                    >
+                      {nextAppointmentStatus.label}
+                    </Text>
+                  </View>
+                </View>
+
+                <Text style={styles.patientName}>
+                  {nextAppointmentToday.patients?.[0]?.patient?.name ||
+                    'Paciente no disponible'}
+                </Text>
+
+                <Text style={styles.appointmentMeta}>
+                  {formatAppointmentTime(nextAppointmentToday.date)} {' | '}
+                  Valoración: {nextAppointmentToday.reason || 'Sin valoración especificada'}
+                </Text>
+              </View>
+
+              <View style={styles.actionArrow}>
+                <ChevronRight color="#FFFFFF" size={20} />
+              </View>
+            </TouchableOpacity>
+          )}
+        </View>
+
         <Text style={styles.sectionHeaderTitle}>
           Listado de citas registradas
         </Text>
 
-        {/* Filtros en Grid de 2x2 para evitar amontonamientos */}
         <View style={styles.filterContainer}>
           <TouchableOpacity
             style={[styles.filterTab, filter === 'all' && styles.filterTabActive]}
@@ -476,7 +557,7 @@ export function AppointmentsAdminView() {
         </View>
       </ScrollView>
 
-      {/* Modal de detalles rediseñado */}
+      {/* Modal de detalles */}
       <Modal
         visible={modalVisible}
         transparent
@@ -662,6 +743,52 @@ const styles = StyleSheet.create({
     color: '#111827',
   },
 
+  nextAppointmentCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    padding: 16,
+    marginBottom: 20,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+  },
+
+  nextAppointmentHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 12,
+  },
+
+  nextAppointmentTitle: {
+    fontSize: 15,
+    fontWeight: 'bold',
+    color: '#111827',
+  },
+
+  nextAppointmentItem: {
+    backgroundColor: '#F3F4F6',
+    borderRadius: 14,
+    padding: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+
+  noAppointmentsTodayBox: {
+    backgroundColor: '#F9FAFB',
+    borderRadius: 12,
+    paddingVertical: 16,
+    paddingHorizontal: 12,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+  },
+
+  noAppointmentsTodayText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#6B7280',
+  },
+
   sectionHeaderTitle: {
     fontSize: 16,
     fontWeight: 'bold',
@@ -691,7 +818,6 @@ const styles = StyleSheet.create({
     color: '#111827',
   },
 
-  // Contenedor de filtros actualizado a Grid (2 columnas) para evitar amontonamientos
   filterContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -830,7 +956,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
 
-  // Modal
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0, 0, 0, 0.45)',

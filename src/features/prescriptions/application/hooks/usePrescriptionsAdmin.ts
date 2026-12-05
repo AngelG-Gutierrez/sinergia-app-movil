@@ -1,38 +1,64 @@
-import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
-import { Alert } from 'react-native';
+import { useFocusEffect, useRouter } from "expo-router";
+import { useCallback, useMemo, useState } from "react";
+import { Alert } from "react-native";
 import {
   ExerciseCatalogItem,
   MedicalRecordDetail,
   PatientDetails,
   PatientWithPrescriptions,
   Prescription,
-} from '../../domain/entities/prescriptions.entity';
-import { PrescriptionsDatasourceImpl } from '../../infraestructure/datasources/prescriptions.datasource.impl';
-import { PrescriptionsRepositoryImpl } from '../../infraestructure/repositories/prescriptions.repository.impl';
+} from "../../domain/entities/prescriptions.entity";
+import { prescriptionsRepository } from "../../infraestructure/di/prescriptions.di";
+import { useExerciseCatalog } from "./useExerciseCatalog";
 
-const prescriptionsDatasource = new PrescriptionsDatasourceImpl();
-const prescriptionsRepository = new PrescriptionsRepositoryImpl(prescriptionsDatasource);
 const PAGE_SIZE = 8;
+
+const normalizeForSearch = (value: string): string =>
+  value
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
 
 export function usePrescriptionsAdmin() {
   const router = useRouter();
 
   const [patients, setPatients] = useState<PatientWithPrescriptions[]>([]);
-  const [exercises, setExercises] = useState<ExerciseCatalogItem[]>([]);
-
   const [isLoadingPatients, setIsLoadingPatients] = useState(true);
-  const [isLoadingExercises, setIsLoadingExercises] = useState(true);
-  const [errorExercises, setErrorExercises] = useState('');
 
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedBodyPart, setSelectedBodyPart] = useState('');
-  const [selectedEquipment, setSelectedEquipment] = useState('');
+  const {
+    data: exercises = [],
+    isLoading: isLoadingExercises,
+    error: catalogQueryError,
+    refetch: refetchExercises,
+  } = useExerciseCatalog(true);
+
+  const errorExercises = useMemo(() => {
+    if (catalogQueryError) {
+      return (
+        catalogQueryError.message ||
+        "No fue posible cargar el catálogo de ejercicios."
+      );
+    }
+    if (!isLoadingExercises && exercises.length === 0) {
+      return "No se encontraron ejercicios en el catálogo.";
+    }
+    return "";
+  }, [catalogQueryError, isLoadingExercises, exercises.length]);
+
+  const fetchExercises = useCallback(() => {
+    void refetchExercises();
+  }, [refetchExercises]);
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedBodyPart, setSelectedBodyPart] = useState("");
+  const [selectedEquipment, setSelectedEquipment] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
 
   const [showAllPatients, setShowAllPatients] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
-  const [selectedExercise, setSelectedExercise] = useState<ExerciseCatalogItem | null>(null);
+  const [selectedExercise, setSelectedExercise] =
+    useState<ExerciseCatalogItem | null>(null);
 
   const [showMedicalRecord, setShowMedicalRecord] = useState(false);
   const [selectedMedicalRecord, setSelectedMedicalRecord] =
@@ -41,14 +67,18 @@ export function usePrescriptionsAdmin() {
 
   const [selectedPatient, setSelectedPatient] =
     useState<PatientWithPrescriptions | null>(null);
-  const [patientDetails, setPatientDetails] = useState<PatientDetails | null>(null);
-  const [patientPrescriptions, setPatientPrescriptions] = useState<Prescription[]>([]);
+  const [patientDetails, setPatientDetails] = useState<PatientDetails | null>(
+    null,
+  );
+  const [patientPrescriptions, setPatientPrescriptions] = useState<
+    Prescription[]
+  >([]);
   const [isLoadingPatientDetails, setIsLoadingPatientDetails] = useState(false);
 
   const [alertConfig, setAlertConfig] = useState({
     visible: false,
-    title: '',
-    message: '',
+    title: "",
+    message: "",
   });
 
   const showAlert = (title: string, message: string) => {
@@ -66,12 +96,12 @@ export function usePrescriptionsAdmin() {
       const list = await prescriptionsRepository.getPatientsWithPrescriptions();
       setPatients(list);
     } catch (error) {
-      console.error('Error cargando pacientes con prescripciones:', error);
+      console.error("Error cargando pacientes con prescripciones:", error);
       showAlert(
-        'Error al cargar pacientes',
+        "Error al cargar pacientes",
         error instanceof Error
           ? error.message
-          : 'No fue posible obtener los pacientes.',
+          : "No fue posible obtener los pacientes.",
       );
     } finally {
       setIsLoadingPatients(false);
@@ -93,10 +123,10 @@ export function usePrescriptionsAdmin() {
       setPatientPrescriptions(prescriptions);
     } catch (error) {
       showAlert(
-        'Error al consultar al paciente',
+        "Error al consultar al paciente",
         error instanceof Error
           ? error.message
-          : 'No fue posible obtener los detalles del paciente.',
+          : "No fue posible obtener los detalles del paciente.",
       );
     } finally {
       setIsLoadingPatientDetails(false);
@@ -115,22 +145,22 @@ export function usePrescriptionsAdmin() {
       setSelectedMedicalRecord(record);
       setShowMedicalRecord(true);
     } catch (error) {
-      console.error('Error consultando expediente médico:', error);
+      console.error("Error consultando expediente médico:", error);
 
       const isNotFound =
-        error instanceof Error && error.message === 'EXPEDIENTE_NOT_FOUND';
+        error instanceof Error && error.message === "EXPEDIENTE_NOT_FOUND";
       const isSessionExpired =
-        error instanceof Error && error.message === 'SESSION_EXPIRED';
+        error instanceof Error && error.message === "SESSION_EXPIRED";
 
       showAlert(
-        isNotFound ? 'Expediente no encontrado' : 'Error',
+        isNotFound ? "Expediente no encontrado" : "Error",
         isSessionExpired
-          ? 'Tu sesión expiró. Inicia sesión nuevamente.'
+          ? "Tu sesión expiró. Inicia sesión nuevamente."
           : isNotFound
-            ? 'No se encontró el expediente médico de este paciente.'
+            ? "No se encontró el expediente médico de este paciente."
             : error instanceof Error
               ? error.message
-              : 'No fue posible consultar el expediente médico.',
+              : "No fue posible consultar el expediente médico.",
       );
     } finally {
       setIsLoadingMedicalRecord(false);
@@ -151,57 +181,69 @@ export function usePrescriptionsAdmin() {
     setSelectedMedicalRecord(null);
   };
 
-  const fetchExercises = useCallback(async () => {
-    setIsLoadingExercises(true);
-    setErrorExercises('');
-
-    try {
-      const allExercises = await prescriptionsRepository.getExerciseCatalog();
-      setExercises(allExercises);
-
-      if (allExercises.length === 0) {
-        setErrorExercises('No se encontraron ejercicios en el catálogo.');
-      }
-    } catch (error) {
-      console.error('Error consultando ExerciseDB:', error);
-      setErrorExercises(
-        error instanceof Error
-          ? error.message
-          : 'No fue posible cargar el catálogo de ejercicios.',
-      );
-    } finally {
-      setIsLoadingExercises(false);
-    }
-  }, []);
-
   useFocusEffect(
     useCallback(() => {
       fetchPatients();
-      fetchExercises();
-    }, [fetchPatients, fetchExercises]),
+    }, [fetchPatients]),
   );
 
   const bodyParts = useMemo(() => {
     return Array.from(
-      new Set(exercises.flatMap((item) => item.bodyParts || [])),
+      new Set(
+        exercises.flatMap((item) =>
+          item.bodyPartsEs && item.bodyPartsEs.length > 0
+            ? item.bodyPartsEs
+            : item.bodyParts || [],
+        ),
+      ),
     ).sort();
   }, [exercises]);
 
   const equipments = useMemo(() => {
     return Array.from(
-      new Set(exercises.flatMap((item) => item.equipments || [])),
+      new Set(
+        exercises.flatMap((item) =>
+          item.equipmentsEs && item.equipmentsEs.length > 0
+            ? item.equipmentsEs
+            : item.equipments || [],
+        ),
+      ),
     ).sort();
   }, [exercises]);
 
   const filteredExercises = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
+    const query = normalizeForSearch(searchQuery);
 
     return exercises.filter((exercise) => {
-      const matchesName = !query || exercise.name.toLowerCase().includes(query);
+      const searchableTexts = [
+        exercise.nameEs || "",
+        exercise.name || "",
+        ...(exercise.bodyPartsEs || []),
+        ...(exercise.bodyParts || []),
+        ...(exercise.equipmentsEs || []),
+        ...(exercise.equipments || []),
+      ];
+
+      const matchesName =
+        !query ||
+        searchableTexts.some((text) =>
+          normalizeForSearch(text).includes(query),
+        );
+
+      const effectiveBodyParts =
+        exercise.bodyPartsEs && exercise.bodyPartsEs.length > 0
+          ? exercise.bodyPartsEs
+          : exercise.bodyParts || [];
+
+      const effectiveEquipments =
+        exercise.equipmentsEs && exercise.equipmentsEs.length > 0
+          ? exercise.equipmentsEs
+          : exercise.equipments || [];
+
       const matchesBodyPart =
-        !selectedBodyPart || exercise.bodyParts?.includes(selectedBodyPart);
+        !selectedBodyPart || effectiveBodyParts.includes(selectedBodyPart);
       const matchesEquipment =
-        !selectedEquipment || exercise.equipments?.includes(selectedEquipment);
+        !selectedEquipment || effectiveEquipments.includes(selectedEquipment);
 
       return matchesName && matchesBodyPart && matchesEquipment;
     });
@@ -217,7 +259,7 @@ export function usePrescriptionsAdmin() {
     currentPage * PAGE_SIZE,
   );
 
-  const recentPatients = patients.slice(0, 5);
+  const recentPatients = patients.slice(0, 3);
 
   const handleSearch = (value: string) => {
     setSearchQuery(value);
@@ -238,7 +280,7 @@ export function usePrescriptionsAdmin() {
     if (!selectedExercise) return;
 
     router.push({
-      pathname: '/(admin)/newPrescription' as never,
+      pathname: "/(admin)/newPrescription" as never,
       params: {
         exercise: JSON.stringify(selectedExercise),
         newSession: Date.now().toString(),
@@ -250,7 +292,7 @@ export function usePrescriptionsAdmin() {
 
   const handleOpenNewPrescription = () => {
     router.push({
-      pathname: '/(admin)/newPrescription' as never,
+      pathname: "/(admin)/newPrescription" as never,
       params: {
         newSession: Date.now().toString(),
       },
@@ -264,18 +306,18 @@ export function usePrescriptionsAdmin() {
     handleClosePatientDetails();
 
     router.push({
-      pathname: '/(admin)/newPrescription' as never,
+      pathname: "/(admin)/newPrescription" as never,
       params: {
         patientId: targetPatientId,
         prescriptionId,
-        mode: 'edit-exercise',
+        mode: "edit-exercise",
       },
     });
   };
 
   const clearFilters = () => {
-    setSelectedBodyPart('');
-    setSelectedEquipment('');
+    setSelectedBodyPart("");
+    setSelectedEquipment("");
     setCurrentPage(1);
   };
 
@@ -283,16 +325,16 @@ export function usePrescriptionsAdmin() {
 
   const handleDeletePrescription = (prescriptionId: string) => {
     Alert.alert(
-      'Eliminar ejercicio',
-      '¿Estás seguro de que deseas eliminar este ejercicio de la prescripción del paciente?',
+      "Eliminar ejercicio",
+      "¿Estás seguro de que deseas eliminar este ejercicio de la prescripción del paciente?",
       [
         {
-          text: 'Cancelar',
-          style: 'cancel',
+          text: "Cancelar",
+          style: "cancel",
         },
         {
-          text: 'Eliminar',
-          style: 'destructive',
+          text: "Eliminar",
+          style: "destructive",
           onPress: async () => {
             try {
               await prescriptionsRepository.deletePrescription(prescriptionId);
@@ -304,15 +346,15 @@ export function usePrescriptionsAdmin() {
               await fetchPatients();
 
               showAlert(
-                'Ejercicio eliminado',
-                'La prescripción se eliminó correctamente.',
+                "Ejercicio eliminado",
+                "La prescripción se eliminó correctamente.",
               );
             } catch (error) {
               showAlert(
-                'No se pudo eliminar',
+                "No se pudo eliminar",
                 error instanceof Error
                   ? error.message
-                  : 'Ocurrió un error al eliminar la prescripción.',
+                  : "Ocurrió un error al eliminar la prescripción.",
               );
             }
           },

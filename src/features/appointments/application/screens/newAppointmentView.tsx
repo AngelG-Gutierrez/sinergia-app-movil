@@ -5,7 +5,7 @@ import {
 } from "@/features/appointments/application/hooks/useAppointments";
 import { useAuth } from "@/features/auth/application/providers/authProvider";
 import { router, Stack } from "expo-router";
-import { Calendar, Clock, FileText, Info, User } from "lucide-react-native";
+import { ArrowLeft, Calendar, Clock, FileText, Info, User } from "lucide-react-native";
 import { useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
@@ -195,8 +195,16 @@ export function NewAppointmentView() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.titleSection}>
-          <View style={styles.titleIconBox}>
-            <Calendar color="#000000" size={24} />
+          <View style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12 }}>
+            <TouchableOpacity
+              style={styles.backButton}
+              onPress={() => router.replace("/(patient)/appointments")}
+            >
+              <ArrowLeft color="#000000" size={20} />
+            </TouchableOpacity>
+            <View style={styles.titleIconBox}>
+              <Calendar color="#000000" size={24} />
+            </View>
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.screenTitle}>Agendar cita</Text>
@@ -453,6 +461,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 20,
     gap: 12,
+  },
+  backButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: "#FFFFFF",
+    alignItems: "center",
+    justifyContent: "center",
   },
   titleIconBox: {
     width: 44,

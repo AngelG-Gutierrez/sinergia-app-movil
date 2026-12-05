@@ -1,27 +1,150 @@
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { ArrowLeft, Clock, Dumbbell, Layers, Repeat, Stethoscope } from 'lucide-react-native';
-import { ActivityIndicator, Image, ScrollView, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { usePrescriptionDetails } from '../hooks/usePrescriptionDetails';
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import {
+  ArrowLeft,
+  Clock,
+  Dumbbell,
+  Layers,
+  Repeat,
+  Stethoscope,
+} from "lucide-react-native";
+import { useMemo } from "react";
+import {
+  ActivityIndicator,
+  Image,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
+import {
+  ExerciseCatalogItem,
+  Prescription,
+} from "../../domain/entities/prescriptions.entity";
+import { useExerciseCatalog } from "../hooks/useExerciseCatalog";
+import { usePrescriptionDetails } from "../hooks/usePrescriptionDetails";
+
+const normalizeText = (value?: string | null) =>
+  (value || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
+
+function formatSpanishInstructions(matched: ExerciseCatalogItem): string {
+  if (matched.descriptionEs?.trim()) {
+    return matched.descriptionEs.trim();
+  }
+
+  const spanishSteps = matched.instructionsEs ?? [];
+  if (spanishSteps.length > 0) {
+    return spanishSteps
+      .map(
+        (step, index) =>
+          `${index + 1}. ${step.replace(/^Step:\d+\s*/i, "").trim()}`,
+      )
+      .join("\n");
+  }
+
+  return "";
+}
+
+function resolveSpanishDetails(
+  exercise: Prescription | null,
+  byId: Map<string, ExerciseCatalogItem>,
+  byName: Map<string, ExerciseCatalogItem>,
+) {
+  if (!exercise) {
+    return {
+      titleEs: "Nombre del ejercicio",
+      equipmentEs: "No especificado",
+      instructionsEs: "Sigue las indicaciones de tu especialista.",
+    };
+  }
+
+  const exerciseAny = exercise as Prescription & { exerciseId?: string };
+  const matched =
+    (exerciseAny.exerciseId ? byId.get(exerciseAny.exerciseId) : undefined) ||
+    byName.get(normalizeText(exercise.exerciseName));
+
+  const titleEs =
+    matched?.nameEs?.trim() || exercise.exerciseName || "Nombre del ejercicio";
+
+  const catalogEquipmentEs = matched?.equipmentsEs?.filter(Boolean).join(", ");
+  const equipmentEs =
+    catalogEquipmentEs || exercise.equipment || "No especificado";
+
+  const catalogInstructionsEs = matched
+    ? formatSpanishInstructions(matched)
+    : "";
+  const instructionsEs =
+    catalogInstructionsEs ||
+    exercise.description ||
+    "Sigue las indicaciones de tu especialista.";
+
+  return {
+    titleEs,
+    equipmentEs,
+    instructionsEs,
+  };
+}
 
 export function PrescriptionsDetailsView() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
   const { prescriptionId } = useLocalSearchParams<{ prescriptionId: string }>();
-  const { exercise, loading, handleComplete } = usePrescriptionDetails(prescriptionId);
+  const { exercise, loading, handleComplete } =
+    usePrescriptionDetails(prescriptionId);
+  const { data: catalog = [] } = useExerciseCatalog(true);
+
+  const { byId, byName } = useMemo(() => {
+    const idMap = new Map<string, ExerciseCatalogItem>();
+    const nameMap = new Map<string, ExerciseCatalogItem>();
+
+    for (const entry of catalog) {
+      if (entry.exerciseId) {
+        idMap.set(entry.exerciseId, entry);
+      }
+      if (entry.name) {
+        nameMap.set(normalizeText(entry.name), entry);
+      }
+      if (entry.nameEs) {
+        nameMap.set(normalizeText(entry.nameEs), entry);
+      }
+    }
+
+    return { byId: idMap, byName: nameMap };
+  }, [catalog]);
+
+  const { titleEs, equipmentEs, instructionsEs } = useMemo(
+    () => resolveSpanishDetails(exercise, byId, byName),
+    [exercise, byId, byName],
+  );
 
   if (loading) {
     return (
-      <SafeAreaView style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
+      <SafeAreaView
+        style={[
+          styles.container,
+          { justifyContent: "center", alignItems: "center" },
+        ]}
+      >
         <ActivityIndicator size="large" color="#237397" />
-        <Text style={{ marginTop: 10, color: '#4B5563' }}>Cargando detalles...</Text>
+        <Text style={{ marginTop: 10, color: "#4B5563" }}>
+          Cargando detalles...
+        </Text>
       </SafeAreaView>
     );
   }
 
   return (
-    <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
+    <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
       <Stack.Screen options={{ headerShown: false }} />
       <StatusBar barStyle="dark-content" backgroundColor="#CBE5FF" />
 
@@ -43,7 +166,7 @@ export function PrescriptionsDetailsView() {
           <View style={styles.headerTitleContainer}>
             <Text style={styles.headerSubtitle}>Detalles del ejercicio</Text>
             <Text style={styles.headerTitle} numberOfLines={1}>
-              {exercise?.exerciseName || 'Nombre del ejercicio'}
+              {titleEs}
             </Text>
           </View>
         </View>
@@ -51,20 +174,14 @@ export function PrescriptionsDetailsView() {
         {/* Sección Multimedia / GIF dinámico si viene del backend */}
         <View style={styles.gifCard}>
           {exercise?.mediaUrl ? (
-            <Image source={{ uri: exercise.mediaUrl }} style={styles.mediaImage} resizeMode="cover" />
+            <Image
+              source={{ uri: exercise.mediaUrl }}
+              style={styles.mediaImage}
+              resizeMode="contain"
+            />
           ) : (
             <Text style={styles.gifText}>Gif del ejercicio</Text>
           )}
-        </View>
-
-        <View style={styles.card}>
-          <View style={styles.sectionTitleRow}>
-            <Stethoscope color="#000000" size={20} />
-            <Text style={styles.sectionTitle}>DESCRIPCIÓN TÉCNICA</Text>
-          </View>
-          <Text style={styles.descriptionText}>
-            {exercise?.description || 'Sin descripción técnica disponible.'}
-          </Text>
         </View>
 
         <View style={styles.rowCards}>
@@ -73,7 +190,9 @@ export function PrescriptionsDetailsView() {
               <Layers color="#2B7A9E" size={22} />
             </View>
             <Text style={styles.halfLabel}>SERIES</Text>
-            <Text style={styles.halfValue}>03 Series</Text>
+            <Text style={styles.halfValue}>
+              {exercise?.series || "No especificado"}
+            </Text>
           </View>
 
           <View style={styles.halfCard}>
@@ -81,7 +200,9 @@ export function PrescriptionsDetailsView() {
               <Clock color="#2B7A9E" size={22} />
             </View>
             <Text style={styles.halfLabel}>DURACIÓN</Text>
-            <Text style={styles.halfValue}>15 min</Text>
+            <Text style={styles.halfValue}>
+              {exercise?.duration || "No especificada"}
+            </Text>
           </View>
         </View>
 
@@ -90,7 +211,9 @@ export function PrescriptionsDetailsView() {
             <Repeat color="#000000" size={20} />
             <Text style={styles.sectionTitle}>REPETICIONES</Text>
           </View>
-          <Text style={styles.singleValueText}>{exercise?.frequency || 'No especificado'}</Text>
+          <Text style={styles.singleValueText}>
+            {exercise?.frequency || "No especificado"}
+          </Text>
         </View>
 
         <View style={styles.card}>
@@ -98,19 +221,19 @@ export function PrescriptionsDetailsView() {
             <Dumbbell color="#000000" size={20} />
             <Text style={styles.sectionTitle}>EQUIPO</Text>
           </View>
-          <Text style={styles.singleValueText} numberOfLines={1}>
-            Banda elástica, mancuerna...
+          <Text style={styles.singleValueText} numberOfLines={2}>
+            {equipmentEs}
           </Text>
         </View>
 
         <View style={[styles.card, styles.physioCard]}>
           <View style={styles.sectionTitleRow}>
             <Stethoscope color="#000000" size={20} />
-            <Text style={styles.sectionTitle}>INSTRUCCIONES DEL FISIOTERAPEUTA</Text>
+            <Text style={styles.sectionTitle}>
+              INSTRUCCIONES DEL FISIOTERAPEUTA
+            </Text>
           </View>
-          <Text style={styles.descriptionText}>
-            {exercise?.description || 'Sigue las indicaciones de tu especialista.'}
-          </Text>
+          <Text style={styles.descriptionText}>{instructionsEs}</Text>
         </View>
 
         <TouchableOpacity
@@ -128,15 +251,15 @@ export function PrescriptionsDetailsView() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#CBE5FF',
+    backgroundColor: "#CBE5FF",
   },
   scrollContent: {
     paddingHorizontal: 20,
     paddingTop: 16,
   },
   headerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     marginBottom: 20,
     gap: 12,
   },
@@ -144,11 +267,11 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#FFFFFF',
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: "#FFFFFF",
+    alignItems: "center",
+    justifyContent: "center",
     elevation: 2,
-    shadowColor: '#000',
+    shadowColor: "#000",
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.15,
     shadowRadius: 3,
@@ -158,117 +281,118 @@ const styles = StyleSheet.create({
   },
   headerSubtitle: {
     fontSize: 12,
-    color: '#4B5563',
-    fontWeight: '500',
+    color: "#4B5563",
+    fontWeight: "500",
   },
   headerTitle: {
     fontSize: 22,
-    fontWeight: 'bold',
-    color: '#111827',
+    fontWeight: "bold",
+    color: "#111827",
   },
   gifCard: {
-    backgroundColor: '#C6E0FF',
+    backgroundColor: "#FFFFFF",
     borderRadius: 20,
-    height: 180,
-    alignItems: 'center',
-    justifyContent: 'center',
+    height: 250,
+    padding: 12,
+    alignItems: "center",
+    justifyContent: "center",
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: '#93C5FD',
-    overflow: 'hidden',
+    borderColor: "#93C5FD",
+    overflow: "hidden",
   },
   mediaImage: {
-    width: '100%',
-    height: '100%',
+    width: "100%",
+    height: "100%",
   },
   gifText: {
     fontSize: 20,
-    fontWeight: 'bold',
-    color: '#1E3A8A',
+    fontWeight: "bold",
+    color: "#1E3A8A",
   },
   card: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: "#FFFFFF",
     borderRadius: 16,
     padding: 16,
     marginBottom: 14,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: "#E5E7EB",
   },
   physioCard: {
-    borderColor: '#FCA5A5',
+    borderColor: "#FCA5A5",
   },
   sectionTitleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 8,
     marginBottom: 8,
   },
   sectionTitle: {
     fontSize: 13,
-    fontWeight: 'bold',
-    color: '#111827',
+    fontWeight: "bold",
+    color: "#111827",
     letterSpacing: 0.5,
   },
   descriptionText: {
     fontSize: 13,
-    color: '#4B5563',
+    color: "#4B5563",
     lineHeight: 18,
   },
   rowCards: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: 12,
     marginBottom: 14,
   },
   halfCard: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: "#FFFFFF",
     borderRadius: 16,
     padding: 14,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: "#E5E7EB",
   },
   miniIconBox: {
     width: 38,
     height: 38,
     borderRadius: 10,
-    backgroundColor: '#E0F2FE',
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: "#E0F2FE",
+    alignItems: "center",
+    justifyContent: "center",
     marginBottom: 10,
   },
   halfLabel: {
     fontSize: 10,
-    fontWeight: 'bold',
-    color: '#6B7280',
+    fontWeight: "bold",
+    color: "#6B7280",
     letterSpacing: 0.5,
     marginBottom: 2,
   },
   halfValue: {
     fontSize: 16,
-    fontWeight: 'bold',
-    color: '#111827',
+    fontWeight: "bold",
+    color: "#111827",
   },
   singleValueText: {
     fontSize: 15,
-    fontWeight: 'bold',
-    color: '#111827',
+    fontWeight: "bold",
+    color: "#111827",
   },
   completeButton: {
-    backgroundColor: '#2B7A9E',
+    backgroundColor: "#2B7A9E",
     borderRadius: 14,
     height: 50,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     marginTop: 8,
     elevation: 2,
-    shadowColor: '#000',
+    shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
   },
   completeButtonText: {
-    color: '#FFFFFF',
+    color: "#FFFFFF",
     fontSize: 15,
-    fontWeight: 'bold',
+    fontWeight: "bold",
   },
 });

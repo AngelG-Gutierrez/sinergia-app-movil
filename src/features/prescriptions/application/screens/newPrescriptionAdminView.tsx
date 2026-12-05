@@ -1,8 +1,33 @@
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { ArrowLeft, Calendar, Check, ClipboardList, Dumbbell, Plus, Search, Trash2, User, X } from 'lucide-react-native';
-import { ActivityIndicator, Image, Modal, ScrollView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useNewPrescriptionAdmin } from '../hooks/useNewPrescriptionAdmin';
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import {
+  ArrowLeft,
+  Calendar,
+  Check,
+  ClipboardList,
+  Dumbbell,
+  Plus,
+  Search,
+  Trash2,
+  User,
+  X,
+} from "lucide-react-native";
+import {
+  ActivityIndicator,
+  Image,
+  Modal,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
+import { useNewPrescriptionAdmin } from "../hooks/useNewPrescriptionAdmin";
 
 export function NewPrescriptionAdminView() {
   const router = useRouter();
@@ -55,17 +80,21 @@ export function NewPrescriptionAdminView() {
   });
 
   return (
-    <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
+    <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
       <Stack.Screen options={{ headerShown: false }} />
       <StatusBar barStyle="dark-content" backgroundColor="#CBE5FF" />
 
       {/* Indicador de carga */}
-      <Modal transparent visible={isLoading || recordLoading} animationType="fade">
+      <Modal
+        transparent
+        visible={isLoading || recordLoading}
+        animationType="fade"
+      >
         <View style={styles.overlay}>
           <View style={styles.loaderCard}>
             <ActivityIndicator size="large" color="#2B7A9E" />
             <Text style={styles.loaderText}>
-              {recordLoading ? 'Consultando expediente...' : loadingMessage}
+              {recordLoading ? "Consultando expediente..." : loadingMessage}
             </Text>
           </View>
         </View>
@@ -108,7 +137,9 @@ export function NewPrescriptionAdminView() {
                 <Text style={styles.recordLabel}>Antecedentes</Text>
                 <Text style={styles.recordText}>{medicalRecord.history}</Text>
 
-                <Text style={styles.recordLabel}>Evolución y observaciones</Text>
+                <Text style={styles.recordLabel}>
+                  Evolución y observaciones
+                </Text>
                 <Text style={styles.recordText}>{medicalRecord.evolution}</Text>
               </ScrollView>
             )}
@@ -151,7 +182,10 @@ export function NewPrescriptionAdminView() {
             ) : catalogError ? (
               <View style={styles.catalogLoading}>
                 <Text style={styles.emptyText}>{catalogError}</Text>
-                <TouchableOpacity style={styles.primaryButton} onPress={fetchCatalog}>
+                <TouchableOpacity
+                  style={styles.primaryButton}
+                  onPress={fetchCatalog}
+                >
                   <Text style={styles.primaryButtonText}>Reintentar</Text>
                 </TouchableOpacity>
               </View>
@@ -170,7 +204,7 @@ export function NewPrescriptionAdminView() {
                       resizeMode="contain"
                     />
                     <Text style={styles.catalogExerciseName} numberOfLines={2}>
-                      {exercise.name}
+                      {exercise.nameEs || exercise.name}
                     </Text>
                     <Plus color="#2B7A9E" size={22} />
                   </TouchableOpacity>
@@ -185,7 +219,7 @@ export function NewPrescriptionAdminView() {
             )}
 
             <Text style={styles.catalogNote}>
-              Mostrando los ejercicios de la consulta actual del catálogo.
+              Mostrando los ejercicios del catálogo local.
             </Text>
           </View>
         </View>
@@ -201,19 +235,21 @@ export function NewPrescriptionAdminView() {
         <View style={styles.headerRow}>
           <TouchableOpacity
             style={styles.backButton}
-            onPress={() => router.replace('/(admin)/prescription')}
+            onPress={() => router.replace("/(admin)/prescription")}
           >
             <ArrowLeft color="#111827" size={20} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>
-            {isEditingPrescription ? 'Editar prescripción' : 'Nueva prescripción'}
+            {isEditingPrescription
+              ? "Editar prescripción"
+              : "Nueva prescripción"}
           </Text>
         </View>
 
         <Text style={styles.topInstruction}>
           {isEditingPrescription
-            ? 'Estás modificando una prescripción del siguiente paciente:'
-            : 'Ingresa el ID del paciente al que deseas asignarle ejercicios:'}
+            ? "Estás modificando una prescripción del siguiente paciente:"
+            : "Ingresa el ID del paciente al que deseas asignarle ejercicios:"}
         </Text>
 
         <View style={styles.validateRow}>
@@ -250,7 +286,7 @@ export function NewPrescriptionAdminView() {
               style={styles.input}
               placeholder="Nombre del paciente"
               placeholderTextColor="#9CA3AF"
-              value={patient?.name || ''}
+              value={patient?.name || ""}
               editable={false}
             />
           </View>
@@ -261,7 +297,7 @@ export function NewPrescriptionAdminView() {
               style={styles.input}
               placeholder="Edad"
               placeholderTextColor="#9CA3AF"
-              value={patient ? `${patient.age} años` : ''}
+              value={patient ? `${patient.age} años` : ""}
               editable={false}
             />
           </View>
@@ -280,7 +316,9 @@ export function NewPrescriptionAdminView() {
               disabled={recordLoading}
             >
               <ClipboardList color="#2B7A9E" size={18} />
-              <Text style={styles.recordButtonText}>Consultar expediente médico</Text>
+              <Text style={styles.recordButtonText}>
+                Consultar expediente médico
+              </Text>
             </TouchableOpacity>
           )}
 
@@ -300,7 +338,8 @@ export function NewPrescriptionAdminView() {
               <Dumbbell color="#2B7A9E" size={34} />
               <Text style={styles.emptyTitle}>Aún no agregas ejercicios</Text>
               <Text style={styles.emptyText}>
-                Selecciona uno o varios ejercicios para configurar su prescripción.
+                Selecciona uno o varios ejercicios para configurar su
+                prescripción.
               </Text>
             </View>
           ) : (
@@ -331,14 +370,16 @@ export function NewPrescriptionAdminView() {
                   resizeMode="contain"
                 />
 
-                <Text style={styles.fieldLabel}>Frecuencia / repeticiones *</Text>
+                <Text style={styles.fieldLabel}>
+                  Frecuencia / repeticiones *
+                </Text>
                 <TextInput
                   style={styles.textInput}
                   placeholder="Ej. 3 series de 12 repeticiones"
                   placeholderTextColor="#9CA3AF"
                   value={exercise.frequency}
                   onChangeText={(value) =>
-                    updateExerciseField(exercise.key, 'frequency', value)
+                    updateExerciseField(exercise.key, "frequency", value)
                   }
                 />
 
@@ -349,18 +390,20 @@ export function NewPrescriptionAdminView() {
                   placeholderTextColor="#9CA3AF"
                   value={exercise.duration}
                   onChangeText={(value) =>
-                    updateExerciseField(exercise.key, 'duration', value)
+                    updateExerciseField(exercise.key, "duration", value)
                   }
                 />
 
-                <Text style={styles.fieldLabel}>Material o equipo (opcional)</Text>
+                <Text style={styles.fieldLabel}>
+                  Material o equipo (opcional)
+                </Text>
                 <TextInput
                   style={styles.textInput}
                   placeholder="Ej. Banda elástica"
                   placeholderTextColor="#9CA3AF"
                   value={exercise.equipment}
                   onChangeText={(value) =>
-                    updateExerciseField(exercise.key, 'equipment', value)
+                    updateExerciseField(exercise.key, "equipment", value)
                   }
                 />
               </View>
@@ -381,19 +424,23 @@ export function NewPrescriptionAdminView() {
           <TouchableOpacity
             style={[
               styles.createButton,
-              (!isPatientValidated || !patient?.hasMedicalRecord || selectedExercises.length === 0) &&
-              styles.disabledButton,
+              (!isPatientValidated ||
+                !patient?.hasMedicalRecord ||
+                selectedExercises.length === 0) &&
+                styles.disabledButton,
             ]}
             onPress={handleCreatePrescriptions}
             disabled={isLoading}
           >
             <Text style={styles.createButtonText}>
-              {isEditingPrescription ? 'Guardar cambios' : 'Confirmar asignación'}
+              {isEditingPrescription
+                ? "Guardar cambios"
+                : "Confirmar asignación"}
             </Text>
           </TouchableOpacity>
 
           <Text style={styles.requiredNote}>
-            * Campos obligatorios. El equipo o material es opcional.
+            - Campos obligatorios. El equipo o material es opcional.
           </Text>
         </View>
       </ScrollView>
@@ -402,11 +449,11 @@ export function NewPrescriptionAdminView() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#CBE5FF' },
+  container: { flex: 1, backgroundColor: "#CBE5FF" },
   scrollContent: { paddingTop: 16 },
   headerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     marginBottom: 16,
     paddingHorizontal: 20,
     gap: 12,
@@ -415,46 +462,46 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#FFFFFF',
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: "#FFFFFF",
+    alignItems: "center",
+    justifyContent: "center",
     elevation: 2,
   },
-  headerTitle: { fontSize: 22, fontWeight: 'bold', color: '#111827' },
+  headerTitle: { fontSize: 22, fontWeight: "bold", color: "#111827" },
   topInstruction: {
     fontSize: 13,
-    color: '#374151',
+    color: "#374151",
     marginBottom: 10,
     paddingHorizontal: 20,
   },
   validateRow: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: 12,
     marginBottom: 20,
     paddingHorizontal: 20,
   },
   idInput: {
     flex: 1,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: "#F3F4F6",
     borderWidth: 1,
-    borderColor: '#D1D5DB',
+    borderColor: "#D1D5DB",
     borderRadius: 12,
     paddingHorizontal: 16,
     height: 48,
     fontSize: 14,
-    color: '#111827',
+    color: "#111827",
   },
   validateButton: {
-    backgroundColor: '#2B7A9E',
+    backgroundColor: "#2B7A9E",
     borderRadius: 12,
     paddingHorizontal: 22,
     height: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
-  validateButtonText: { color: '#FFFFFF', fontSize: 14, fontWeight: 'bold' },
+  validateButtonText: { color: "#FFFFFF", fontSize: 14, fontWeight: "bold" },
   whiteCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: "#FFFFFF",
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     paddingHorizontal: 20,
@@ -463,76 +510,76 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   sectionTitleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 8,
     marginBottom: 14,
   },
-  sectionTitle: { fontSize: 16, fontWeight: 'bold', color: '#111827' },
+  sectionTitle: { fontSize: 16, fontWeight: "bold", color: "#111827" },
   inputContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 10,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: "#F3F4F6",
     borderWidth: 1,
-    borderColor: '#D1D5DB',
+    borderColor: "#D1D5DB",
     borderRadius: 12,
     paddingHorizontal: 14,
     height: 48,
     marginBottom: 12,
   },
-  input: { flex: 1, fontSize: 14, color: '#111827' },
+  input: { flex: 1, fontSize: 14, color: "#111827" },
   patientStatus: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 7,
     marginTop: 2,
     marginBottom: 10,
   },
-  patientStatusText: { color: '#2B7A9E', fontSize: 13, fontWeight: '600' },
+  patientStatusText: { color: "#2B7A9E", fontSize: 13, fontWeight: "600" },
   recordButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
     gap: 8,
-    backgroundColor: '#E5F3FA',
+    backgroundColor: "#E5F3FA",
     borderRadius: 11,
     padding: 13,
     marginTop: 4,
   },
-  recordButtonText: { color: '#2B7A9E', fontWeight: 'bold', fontSize: 13 },
-  warningText: { color: '#B45309', fontSize: 13, marginTop: 5 },
+  recordButtonText: { color: "#2B7A9E", fontWeight: "bold", fontSize: 13 },
+  warningText: { color: "#B45309", fontSize: 13, marginTop: 5 },
   emptyExercises: {
-    alignItems: 'center',
-    backgroundColor: '#F8FAFC',
+    alignItems: "center",
+    backgroundColor: "#F8FAFC",
     borderRadius: 14,
     padding: 22,
     marginBottom: 14,
   },
   emptyTitle: {
     fontSize: 15,
-    fontWeight: 'bold',
-    color: '#111827',
+    fontWeight: "bold",
+    color: "#111827",
     marginTop: 9,
   },
   emptyText: {
     fontSize: 13,
-    color: '#6B7280',
-    textAlign: 'center',
+    color: "#6B7280",
+    textAlign: "center",
     marginTop: 6,
     lineHeight: 19,
   },
   exerciseFormCard: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: "#F8FAFC",
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: "#E2E8F0",
     borderRadius: 15,
     padding: 14,
     marginBottom: 14,
   },
   exerciseFormHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 9,
     marginBottom: 10,
   },
@@ -540,188 +587,188 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: '#CBE5FF',
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: "#CBE5FF",
+    alignItems: "center",
+    justifyContent: "center",
   },
-  exerciseNumberText: { fontWeight: 'bold', color: '#2B7A9E' },
+  exerciseNumberText: { fontWeight: "bold", color: "#2B7A9E" },
   exerciseFormTitle: {
     flex: 1,
     fontSize: 14,
-    fontWeight: 'bold',
-    color: '#111827',
+    fontWeight: "bold",
+    color: "#111827",
   },
   removeButton: { padding: 5 },
   selectedGif: {
-    width: '100%',
+    width: "100%",
     height: 150,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: "#FFFFFF",
     borderRadius: 10,
     marginBottom: 12,
   },
   fieldLabel: {
     fontSize: 12,
-    color: '#4B5563',
+    color: "#4B5563",
     marginBottom: 5,
     marginTop: 7,
-    fontWeight: '600',
+    fontWeight: "600",
   },
   textInput: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: "#FFFFFF",
     borderWidth: 1,
-    borderColor: '#D1D5DB',
+    borderColor: "#D1D5DB",
     borderRadius: 10,
     paddingHorizontal: 12,
     minHeight: 45,
     fontSize: 13,
-    color: '#111827',
+    color: "#111827",
   },
   addExerciseButton: {
-    backgroundColor: '#E5E7EB',
+    backgroundColor: "#E5E7EB",
     borderWidth: 1,
-    borderColor: '#D1D5DB',
+    borderColor: "#D1D5DB",
     borderRadius: 12,
     height: 48,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
     gap: 8,
     marginTop: 5,
     marginBottom: 18,
   },
-  addExerciseText: { color: '#111827', fontSize: 14, fontWeight: 'bold' },
+  addExerciseText: { color: "#111827", fontSize: 14, fontWeight: "bold" },
   createButton: {
-    backgroundColor: '#2B7A9E',
+    backgroundColor: "#2B7A9E",
     borderRadius: 14,
     height: 50,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     elevation: 2,
   },
   disabledButton: { opacity: 0.55 },
-  createButtonText: { color: '#FFFFFF', fontSize: 15, fontWeight: 'bold' },
+  createButtonText: { color: "#FFFFFF", fontSize: 15, fontWeight: "bold" },
   requiredNote: {
-    color: '#6B7280',
+    color: "#6B7280",
     fontSize: 11,
-    textAlign: 'center',
+    textAlign: "center",
     marginTop: 12,
   },
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
+    backgroundColor: "rgba(0,0,0,0.5)",
+    justifyContent: "center",
+    alignItems: "center",
     padding: 20,
   },
   loaderCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: "#FFFFFF",
     padding: 24,
     borderRadius: 16,
-    alignItems: 'center',
+    alignItems: "center",
     gap: 12,
-    width: '85%',
+    width: "85%",
   },
-  loaderText: { color: '#374151', fontSize: 14, textAlign: 'center' },
+  loaderText: { color: "#374151", fontSize: 14, textAlign: "center" },
   alertCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: "#FFFFFF",
     padding: 24,
     borderRadius: 20,
-    width: '90%',
-    alignItems: 'center',
+    width: "90%",
+    alignItems: "center",
   },
   alertTitle: {
     fontSize: 18,
-    fontWeight: 'bold',
-    color: '#111827',
+    fontWeight: "bold",
+    color: "#111827",
     marginBottom: 9,
-    textAlign: 'center',
+    textAlign: "center",
   },
   alertMessage: {
     fontSize: 14,
-    color: '#4B5563',
-    textAlign: 'center',
+    color: "#4B5563",
+    textAlign: "center",
     marginBottom: 20,
     lineHeight: 21,
   },
   primaryButton: {
-    backgroundColor: '#2B7A9E',
+    backgroundColor: "#2B7A9E",
     borderRadius: 12,
     paddingVertical: 12,
     paddingHorizontal: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
-  primaryButtonText: { color: '#FFFFFF', fontSize: 14, fontWeight: 'bold' },
+  primaryButtonText: { color: "#FFFFFF", fontSize: 14, fontWeight: "bold" },
   modalCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: "#FFFFFF",
     borderRadius: 20,
     padding: 20,
-    width: '100%',
-    maxHeight: '85%',
+    width: "100%",
+    maxHeight: "85%",
   },
   catalogModal: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: "#FFFFFF",
     borderRadius: 20,
     padding: 18,
-    width: '100%',
-    maxHeight: '88%',
+    width: "100%",
+    maxHeight: "88%",
   },
   modalHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     marginBottom: 16,
   },
-  modalTitle: { fontSize: 18, fontWeight: 'bold', color: '#111827' },
+  modalTitle: { fontSize: 18, fontWeight: "bold", color: "#111827" },
   recordLabel: {
-    color: '#2B7A9E',
-    fontWeight: 'bold',
+    color: "#2B7A9E",
+    fontWeight: "bold",
     fontSize: 13,
     marginTop: 12,
     marginBottom: 5,
   },
-  recordText: { color: '#374151', fontSize: 14, lineHeight: 21 },
+  recordText: { color: "#374151", fontSize: 14, lineHeight: 21 },
   searchContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 9,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: "#F3F4F6",
     borderRadius: 12,
     paddingHorizontal: 12,
     height: 45,
     marginBottom: 12,
   },
-  searchInput: { flex: 1, color: '#111827', fontSize: 14 },
+  searchInput: { flex: 1, color: "#111827", fontSize: 14 },
   catalogLoading: {
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     padding: 25,
     gap: 12,
   },
   catalogExercise: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 12,
     paddingVertical: 9,
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    borderBottomColor: "#E5E7EB",
   },
   catalogImage: {
     width: 66,
     height: 66,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: "#F8FAFC",
     borderRadius: 9,
   },
   catalogExerciseName: {
     flex: 1,
     fontSize: 13,
-    fontWeight: '600',
-    color: '#111827',
+    fontWeight: "600",
+    color: "#111827",
   },
   catalogNote: {
     fontSize: 11,
-    color: '#6B7280',
-    textAlign: 'center',
+    color: "#6B7280",
+    textAlign: "center",
     marginTop: 12,
   },
 });
