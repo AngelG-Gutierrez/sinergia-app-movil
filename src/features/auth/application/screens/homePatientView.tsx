@@ -1,24 +1,23 @@
 import { useNextAppointmentQuery } from "@/features/appointments/application/hooks/useAppointments";
 import { toLocalDateString } from "@/features/appointments/domain/utils/appointment-date.util";
-import { useMyMedicalRecord } from "@/features/medicalRecords/application/hooks/useMyMedicalRecord";
 import { usePrescriptions } from "@/features/prescriptions/application/hooks/usePrescriptions";
+import { FontAwesome6, Ionicons } from "@expo/vector-icons";
 import { router, Stack } from "expo-router";
 import {
   Bell,
-  Calendar,
   CalendarClock,
-  ClipboardList,
   Dumbbell,
-  FileText,
-  MessageCircle,
-  Phone,
   Stethoscope,
+  X,
 } from "lucide-react-native";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import {
   Alert,
   Image,
+  ImageBackground,
+  ImageSourcePropType,
   Linking,
+  Modal,
   ScrollView,
   StatusBar,
   StyleSheet,
@@ -32,13 +31,68 @@ import {
 } from "react-native-safe-area-context";
 import { useAuth } from "../providers/authProvider";
 
+// Boceto: tu compañero puede reemplazar cada `backgroundImage` por un `require("@/assets/...")`
+// o por `{ uri: "https://..." }` según la imagen alusiva de cada servicio.
+interface PhysioServiceItem {
+  id: string;
+  title: string;
+  description: string;
+  cost: string;
+  backgroundImage?: ImageSourcePropType | string;
+}
+
+const DEFAULT_SERVICE_IMAGE: ImageSourcePropType = require("@/assets/images/LogoSinergia.png");
+
+const PHYSIO_SERVICES: PhysioServiceItem[] = [
+  {
+    id: "srv-1",
+    title: "Valoración Fisioterapéutica Inicial",
+    description:
+      "Evaluación integral postural, muscular y articular para identificar el origen de la molestia y diseñar un plan de rehabilitación personalizado.",
+    cost: "$450.00 MXN",
+    backgroundImage: DEFAULT_SERVICE_IMAGE, // Boceto: imagen alusiva a valoración física
+  },
+  {
+    id: "srv-2",
+    title: "Rehabilitación Deportiva",
+    description:
+      "Tratamiento enfocado en la recuperación de lesiones musculares, esguinces, tendinitis y readaptación física segura para volver al entrenamiento.",
+    cost: "$500.00 MXN",
+    backgroundImage: DEFAULT_SERVICE_IMAGE, // Boceto: imagen alusiva a rehabilitación deportiva
+  },
+  {
+    id: "srv-3",
+    title: "Terapia Manual y Descarga Muscular",
+    description:
+      "Técnicas manuales especializadas para aliviar contracturas, rigidez cervical o lumbar y mejorar la movilidad articular.",
+    cost: "$480.00 MXN",
+    backgroundImage: DEFAULT_SERVICE_IMAGE, // Boceto: imagen alusiva a terapia manual
+  },
+  {
+    id: "srv-4",
+    title: "Electroterapia y Ultrasonido Terapéutico",
+    description:
+      "Aplicación de agentes físicos de baja y media frecuencia para disminuir inflamación, controlar el dolor y acelerar la reparación tisular.",
+    cost: "$420.00 MXN",
+    backgroundImage: DEFAULT_SERVICE_IMAGE, // Boceto: imagen alusiva a electroterapia/ultrasonido
+  },
+  {
+    id: "srv-5",
+    title: "Rehabilitación Postoperatoria",
+    description:
+      "Acompañamiento progresivo después de cirugías ortopédicas para recuperar fuerza, rango de movimiento y funcionalidad diaria.",
+    cost: "$550.00 MXN",
+    backgroundImage: DEFAULT_SERVICE_IMAGE, // Boceto: imagen alusiva a rehabilitación postoperatoria
+  },
+];
+
 // Configura aquí WhatsApp (wa.link) y el número telefónico cuando los tengas listos.
 const CONTACT_CONFIG = {
-  whatsappUrl: "https://wa.link/hn2u9x", 
+  whatsappUrl: "", // Ej.: "https://wa.link/xxxxxx"
   facebookUrl: "https://www.facebook.com/share/1WWzJ8mffT/",
   instagramUrl:
     "https://www.instagram.com/fisiosinergia12?lqvp=MTdsOXFieXRxbmgybQ==",
-  phoneNumber: "+522431271086", 
+  phoneNumber: "", // Ej.: "+522430000000"
 };
 
 const formatToDdMmYyyy = (dateInput?: string | Date | null): string => {
@@ -49,6 +103,16 @@ const formatToDdMmYyyy = (dateInput?: string | Date | null): string => {
   return `${day} / ${month} / ${year}`;
 };
 
+const resolveServiceImageSource = (
+  image?: ImageSourcePropType | string,
+): ImageSourcePropType => {
+  if (!image) return DEFAULT_SERVICE_IMAGE;
+  if (typeof image === "string") {
+    return { uri: image };
+  }
+  return image;
+};
+
 export function HomePatientScreen() {
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
@@ -57,17 +121,14 @@ export function HomePatientScreen() {
 
   const { data: nextAppointment } = useNextAppointmentQuery();
   const { totalExercises } = usePrescriptions();
-  const { record } = useMyMedicalRecord();
+
+  const [selectedService, setSelectedService] =
+    useState<PhysioServiceItem | null>(null);
 
   const formattedNextAppointmentDate = useMemo(() => {
     if (!nextAppointment?.date) return null;
     return formatToDdMmYyyy(nextAppointment.date);
   }, [nextAppointment?.date]);
-
-  const formattedRecordCreatedAt = useMemo(() => {
-    if (!record?.createdAt) return "dd / mm / aaaa";
-    return formatToDdMmYyyy(record.createdAt);
-  }, [record?.createdAt]);
 
   const handleOpenExternalLink = async (
     url: string,
@@ -101,6 +162,17 @@ export function HomePatientScreen() {
     } catch {
       Alert.alert("Error", "No se pudo iniciar la llamada telefónica.");
     }
+  };
+
+  const handleBookFromService = (service: PhysioServiceItem) => {
+    setSelectedService(null);
+    router.navigate({
+      pathname: "/(patient)/newAppointment",
+      params: {
+        reason: service.title,
+        serviceId: service.id,
+      },
+    });
   };
 
   return (
@@ -174,13 +246,13 @@ export function HomePatientScreen() {
                   No tienes citas disponibles
                 </Text>
                 <Text style={styles.emptyAppointmentHint}>
-                  Mantén constancia en tus ejercicios y agenda tu próxima sesión
-                  cuando lo necesites.
+                  Agenda tu próxima sesión cuando lo necesites y continúa con tu
+                  recuperación.
                 </Text>
                 <TouchableOpacity
                   style={styles.detailsBtn}
                   activeOpacity={0.8}
-                  onPress={() => router.push("/(patient)/newAppointment")}
+                  onPress={() => router.navigate("/(patient)/newAppointment")}
                 >
                   <Text style={styles.detailsBtnText}>Agendar cita</Text>
                 </TouchableOpacity>
@@ -208,81 +280,45 @@ export function HomePatientScreen() {
           aplicación para tu pronta recuperación.
         </Text>
 
-        {/* Sección: Resumen de expediente actual */}
-        <View style={styles.recordCard}>
-          <Text style={styles.recordSectionTitle}>
-            Resúmen de expediente actual
-          </Text>
-
-          <View style={styles.recordHeaderRow}>
-            <View>
-              <Text style={styles.fieldLabel}>ID DEL EXPEDIENTE</Text>
-              <Text style={styles.recordId}>
-                {record?.id ? `#${record.id.slice(0, 8)}` : "Sin expediente"}
-              </Text>
-            </View>
-            <View style={styles.recordBadgeIcon}>
-              <ClipboardList color="#2B7A9E" size={22} />
-            </View>
+        {/* Sección: Servicios disponibles */}
+        <View style={styles.servicesCard}>
+          <View style={styles.servicesHeaderRow}>
+            <Stethoscope color="#237397" size={22} />
+            <Text style={styles.servicesSectionTitle}>
+              Servicios disponibles
+            </Text>
           </View>
 
-          <View style={styles.divider} />
-
-          <View style={styles.dateBlock}>
-            <View style={styles.dateIconBox}>
-              <Calendar color="#2B7A9E" size={20} />
-            </View>
-            <View style={{ marginLeft: 10 }}>
-              <Text style={styles.fieldLabel}>FECHA DE CREACIÓN</Text>
-              <Text style={styles.dateValue}>{formattedRecordCreatedAt}</Text>
-            </View>
-          </View>
-
-          <View style={styles.sectionBlock}>
-            <View style={styles.sectionTitleRow}>
-              <Stethoscope color="#000000" size={20} />
-              <Text style={styles.blockTitle}>Antecedentes</Text>
-            </View>
-            <View style={styles.infoTextBox}>
-              <Text style={styles.infoText}>
-                {record?.history || "Sin antecedentes registrados."}
-              </Text>
-            </View>
-          </View>
-
-          <View style={styles.sectionBlock}>
-            <View style={styles.sectionTitleRow}>
-              <ClipboardList color="#000000" size={20} />
-              <Text style={styles.blockTitle}>Diagnóstico previo</Text>
-            </View>
-            <View style={styles.infoTextBox}>
-              <Text style={styles.infoText}>
-                {record?.diagnosis || "Sin diagnóstico previo registrado."}
-              </Text>
-            </View>
-          </View>
-
-          <View style={styles.sectionBlock}>
-            <View style={styles.sectionTitleRow}>
-              <FileText color="#000000" size={20} />
-              <Text style={styles.blockTitle}>Observaciones</Text>
-            </View>
-            <View style={styles.infoTextBox}>
-              <Text style={styles.infoText}>
-                {record?.evolution || "Sin observaciones registradas."}
-              </Text>
-            </View>
-          </View>
+          {PHYSIO_SERVICES.map((service) => (
+            <ImageBackground
+              key={service.id}
+              source={resolveServiceImageSource(service.backgroundImage)}
+              style={styles.serviceItemBg}
+              imageStyle={styles.serviceItemBgImage}
+              resizeMode="cover"
+            >
+              <View style={styles.serviceItemOverlay}>
+                <Text style={styles.serviceItemTitle}>{service.title}</Text>
+                <TouchableOpacity
+                  style={styles.serviceDetailsBtn}
+                  activeOpacity={0.85}
+                  onPress={() => setSelectedService(service)}
+                >
+                  <Text style={styles.serviceDetailsBtnText}>Más detalles</Text>
+                </TouchableOpacity>
+              </View>
+            </ImageBackground>
+          ))}
         </View>
 
-        {/* Botones de contacto */}
+        {/* Botones de contacto con iconos reales */}
         <View style={styles.contactContainer}>
           <Text style={styles.contactTitle}>
             ¿Dudas o sugerencias? Contáctanos
           </Text>
           <View style={styles.socialButtonsRow}>
             <TouchableOpacity
-              style={[styles.socialCircle, { backgroundColor: "#25D366" }]}
+              style={[styles.socialCircle, { backgroundColor: "#1F9D55" }]}
               activeOpacity={0.8}
               onPress={() =>
                 handleOpenExternalLink(
@@ -291,7 +327,7 @@ export function HomePatientScreen() {
                 )
               }
             >
-              <MessageCircle color="#FFFFFF" size={22} />
+              <FontAwesome6 name="whatsapp" size={22} color="#FFFFFF" />
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -304,11 +340,11 @@ export function HomePatientScreen() {
                 )
               }
             >
-              <MessageCircle color="#FFFFFF" size={22} />
+              <FontAwesome6 name="facebook-f" size={20} color="#FFFFFF" />
             </TouchableOpacity>
 
             <TouchableOpacity
-              style={[styles.socialCircle, { backgroundColor: "#E1306C" }]}
+              style={[styles.socialCircle, { backgroundColor: "#C13584" }]}
               activeOpacity={0.8}
               onPress={() =>
                 handleOpenExternalLink(
@@ -317,23 +353,76 @@ export function HomePatientScreen() {
                 )
               }
             >
-              <MessageCircle color="#FFFFFF" size={22} />
+              <FontAwesome6 name="instagram" size={22} color="#FFFFFF" />
             </TouchableOpacity>
 
             <TouchableOpacity
-              style={[styles.socialCircle, { backgroundColor: "#2B7A9E" }]}
+              style={[styles.socialCircle, { backgroundColor: "#237397" }]}
               activeOpacity={0.8}
               onPress={handleOpenPhone}
             >
-              <Phone color="#FFFFFF" size={22} />
+              <Ionicons name="call" size={20} color="#FFFFFF" />
             </TouchableOpacity>
           </View>
         </View>
       </ScrollView>
+
+      {/* Modal de detalle del servicio */}
+      <Modal
+        visible={!!selectedService}
+        transparent
+        animationType="fade"
+        statusBarTranslucent
+        onRequestClose={() => setSelectedService(null)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalCard}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>{selectedService?.title}</Text>
+              <TouchableOpacity
+                style={styles.modalCloseBtn}
+                activeOpacity={0.7}
+                onPress={() => setSelectedService(null)}
+              >
+                <X color="#374151" size={20} />
+              </TouchableOpacity>
+            </View>
+
+            <Text style={styles.modalLabel}>Descripción</Text>
+            <Text style={styles.modalDescription}>
+              {selectedService?.description}
+            </Text>
+
+            <View style={styles.modalCostBox}>
+              <Text style={styles.modalCostLabel}>Costo estimado</Text>
+              <Text style={styles.modalCostValue}>{selectedService?.cost}</Text>
+            </View>
+
+            <View style={styles.modalActionsRow}>
+              <TouchableOpacity
+                style={styles.modalSecondaryBtn}
+                activeOpacity={0.8}
+                onPress={() => setSelectedService(null)}
+              >
+                <Text style={styles.modalSecondaryBtnText}>Cerrar</Text>
+              </TouchableOpacity>
+
+              {selectedService && (
+                <TouchableOpacity
+                  style={styles.modalPrimaryBtn}
+                  activeOpacity={0.85}
+                  onPress={() => handleBookFromService(selectedService)}
+                >
+                  <Text style={styles.modalPrimaryBtnText}>Agendar cita</Text>
+                </TouchableOpacity>
+              )}
+            </View>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -437,20 +526,20 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: "600",
   },
-  emptyAppointmentTitle: {
-    fontSize: 14,
+emptyAppointmentTitle: {
+    fontSize: 13,
     fontWeight: "bold",
-    color: "#2B7A9E",
+    color: "#111827",
     textAlign: "center",
-    marginBottom: 6,
+    marginTop: 4,
+    marginBottom: 4,
   },
   emptyAppointmentHint: {
     fontSize: 11,
-    color: "#6B7280",
+    color: "#4B5563",
     textAlign: "center",
-    lineHeight: 16,
-    marginBottom: 12,
-    paddingHorizontal: 4,
+    lineHeight: 15,
+    marginBottom: 10,
   },
   healthMessage: {
     fontSize: 13,
@@ -604,5 +693,154 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.15,
     shadowRadius: 3,
+  },
+servicesCard: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 18,
+    padding: 16,
+    marginBottom: 20,
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+  },
+  servicesHeaderRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginBottom: 14,
+  },
+  servicesSectionTitle: {
+    fontSize: 18,
+    fontWeight: "bold",
+    color: "#111827",
+  },
+  serviceItemBg: {
+    borderRadius: 14,
+    overflow: "hidden",
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: "#1E3A4C",
+    backgroundColor: "#102A3A",
+  },
+  serviceItemBgImage: {
+    opacity: 0.35,
+  },
+  serviceItemOverlay: {
+    backgroundColor: "rgba(13, 35, 50, 0.72)",
+    paddingVertical: 16,
+    paddingHorizontal: 16,
+    alignItems: "flex-start",
+    gap: 10,
+  },
+  serviceItemTitle: {
+    fontSize: 15,
+    fontWeight: "bold",
+    color: "#FFFFFF",
+  },
+  serviceDetailsBtn: {
+    backgroundColor: "#237397",
+    borderRadius: 8,
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+  },
+  serviceDetailsBtnText: {
+    color: "#FFFFFF",
+    fontSize: 12,
+    fontWeight: "600",
+  },
+modalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0, 0, 0, 0.5)",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 20,
+  },
+  modalCard: {
+    width: "100%",
+    backgroundColor: "#FFFFFF",
+    borderRadius: 20,
+    padding: 20,
+  },
+  modalHeader: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
+    gap: 12,
+    marginBottom: 14,
+  },
+  modalTitle: {
+    flex: 1,
+    fontSize: 18,
+    fontWeight: "bold",
+    color: "#111827",
+  },
+  modalCloseBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: "#F3F4F6",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  modalLabel: {
+    fontSize: 12,
+    fontWeight: "bold",
+    color: "#4B5563",
+    textTransform: "uppercase",
+    marginBottom: 6,
+  },
+  modalDescription: {
+    fontSize: 14,
+    color: "#374151",
+    lineHeight: 20,
+    marginBottom: 16,
+  },
+  modalCostBox: {
+    backgroundColor: "#CBE5FF",
+    borderRadius: 12,
+    padding: 12,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 18,
+  },
+  modalCostLabel: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: "#111827",
+  },
+  modalCostValue: {
+    fontSize: 16,
+    fontWeight: "bold",
+    color: "#237397",
+  },
+  modalActionsRow: {
+    flexDirection: "row",
+    gap: 10,
+  },
+  modalSecondaryBtn: {
+    flex: 1,
+    backgroundColor: "#F3F4F6",
+    borderRadius: 10,
+    paddingVertical: 12,
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "#D1D5DB",
+  },
+  modalSecondaryBtnText: {
+    color: "#374151",
+    fontSize: 14,
+    fontWeight: "600",
+  },
+  modalPrimaryBtn: {
+    flex: 1.2,
+    backgroundColor: "#237397",
+    borderRadius: 10,
+    paddingVertical: 12,
+    alignItems: "center",
+  },
+  modalPrimaryBtnText: {
+    color: "#FFFFFF",
+    fontSize: 14,
+    fontWeight: "bold",
   },
 });
