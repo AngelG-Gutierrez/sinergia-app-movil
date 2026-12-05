@@ -355,7 +355,7 @@ export function AppointmentsAdminView() {
         <View style={styles.nextAppointmentCard}>
           <View style={styles.nextAppointmentHeader}>
             <Calendar color="#2B7A9E" size={18} />
-            <Text style={styles.nextAppointmentTitle}>Próxima cita del día</Text>
+            <Text style={styles.nextAppointmentTitle}> del día</Text>
           </View>
 
           {isLoading ? (

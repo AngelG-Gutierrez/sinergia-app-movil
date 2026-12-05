@@ -12,6 +12,7 @@ import {
   Calendar,
   CalendarCheck,
   Clock,
+  FileText,
   History,
   MapPin,
   Plus,
@@ -83,6 +84,15 @@ export function AppointmentsView() {
       };
     }, [appointments]);
 
+  // Vinculación explícita por ID de la próxima cita para garantizar consistencia con el registro
+  const nextAppointmentById = useMemo(() => {
+    if (!nextAppointment) return null;
+    return (
+      appointments.find((appt) => appt.id === nextAppointment.id) ??
+      nextAppointment
+    );
+  }, [appointments, nextAppointment]);
+
   const filteredAppointments = useMemo(() => {
     switch (filter) {
       case "upcoming":
@@ -128,8 +138,8 @@ export function AppointmentsView() {
     );
   };
 
-  const nextBadge = nextAppointment
-    ? formatDateBadge(nextAppointment.date)
+  const nextBadge = nextAppointmentById
+    ? formatDateBadge(nextAppointmentById.date)
     : null;
 
   return (
@@ -156,7 +166,7 @@ export function AppointmentsView() {
           </View>
         </View>
 
-        {nextAppointment && nextBadge ? (
+        {nextAppointmentById && nextBadge ? (
           <View style={styles.nextAppointmentCard}>
             <View style={styles.nextHeaderRow}>
               <CalendarCheck color="#FFFFFF" size={20} />
@@ -176,9 +186,20 @@ export function AppointmentsView() {
                 <View style={styles.nextInfoRow}>
                   <Clock color="#FFFFFF" size={18} />
                   <Text style={styles.nextInfoText}>
-                    {extractTimeFromISO(nextAppointment.date)}
+                    {extractTimeFromISO(nextAppointmentById.date)}
                   </Text>
                 </View>
+
+                <View style={[styles.nextInfoRow, { marginTop: 6 }]}>
+                  <FileText color="#FFFFFF" size={18} />
+                  <Text style={styles.nextReasonText} numberOfLines={2}>
+                    Razón:{" "}
+                    <Text style={styles.nextReasonValue}>
+                      {nextAppointmentById.reason}
+                    </Text>
+                  </Text>
+                </View>
+
                 <View
                   style={[
                     styles.nextInfoRow,
@@ -199,25 +220,16 @@ export function AppointmentsView() {
               </View>
             </View>
 
-            <View style={styles.nextActionButtonsRow}>
-              <TouchableOpacity
-                style={styles.detailsBtnWhite}
-                activeOpacity={0.8}
-              >
-                <Text style={styles.detailsBtnWhiteText}>Ver detalles</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={styles.cancelBtnOutline}
-                activeOpacity={0.8}
-                disabled={isCancelling}
-                onPress={() => handleCancelPress(nextAppointment.id)}
-              >
-                <Text style={styles.cancelBtnOutlineText}>
-                  {isCancelling ? "Cancelando..." : "Cancelar"}
-                </Text>
-              </TouchableOpacity>
-            </View>
+            <TouchableOpacity
+              style={styles.cancelBtnWhiteCentered}
+              activeOpacity={0.85}
+              disabled={isCancelling}
+              onPress={() => handleCancelPress(nextAppointmentById.id)}
+            >
+              <Text style={styles.cancelBtnWhiteCenteredText}>
+                {isCancelling ? "Cancelando..." : "Cancelar"}
+              </Text>
+            </TouchableOpacity>
           </View>
         ) : (
           <View style={styles.nextAppointmentCard}>
@@ -377,7 +389,6 @@ export function AppointmentsView() {
         ) : (
           filteredAppointments.map((item) => {
             const badge = formatDateBadge(item.date);
-            // Capitaliza la primera letra del status ("activa" -> "Activa")
             const displayStatus =
               item.status.charAt(0).toUpperCase() + item.status.slice(1);
 
@@ -403,17 +414,13 @@ export function AppointmentsView() {
                   </View>
                 </View>
 
-                <View style={styles.itemFooterRow}>
-                  <Text style={styles.statusLabel}>
-                    Estatus:{" "}
-                    <Text style={styles.statusValue}>{displayStatus}</Text>
-                  </Text>
-                  <TouchableOpacity
-                    style={styles.miniDetailsBtn}
-                    activeOpacity={0.8}
-                  >
-                    <Text style={styles.miniDetailsBtnText}>Ver detalles</Text>
-                  </TouchableOpacity>
+                <View style={styles.itemFooterCenteredRow}>
+                  <View style={styles.statusPill}>
+                    <Text style={styles.statusLabel}>
+                      Estatus:{" "}
+                      <Text style={styles.statusValue}>{displayStatus}</Text>
+                    </Text>
+                  </View>
                 </View>
               </View>
             );
@@ -423,7 +430,6 @@ export function AppointmentsView() {
     </SafeAreaView>
   );
 }
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -548,6 +554,16 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     color: "#FFFFFF",
   },
+  nextReasonText: {
+    flex: 1,
+    fontSize: 13,
+    fontWeight: "600",
+    color: "#E0F2FE",
+  },
+  nextReasonValue: {
+    fontWeight: "bold",
+    color: "#FFFFFF",
+  },
   nextLocationTitle: {
     fontSize: 13,
     fontWeight: "600",
@@ -556,6 +572,21 @@ const styles = StyleSheet.create({
   nextLocationAddress: {
     fontSize: 11,
     color: "#E0F2FE",
+  },
+  cancelBtnWhiteCentered: {
+    alignSelf: "center",
+    width: "82%",
+    maxWidth: 280,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 10,
+    paddingVertical: 11,
+    alignItems: "center",
+    marginTop: 4,
+  },
+  cancelBtnWhiteCenteredText: {
+    color: "#237397",
+    fontSize: 14,
+    fontWeight: "bold",
   },
   nextActionButtonsRow: {
     flexDirection: "row",
@@ -747,6 +778,21 @@ const styles = StyleSheet.create({
   itemLocation: {
     fontSize: 11,
     color: "#4B5563",
+  },
+  itemFooterCenteredRow: {
+    alignItems: "center",
+    justifyContent: "center",
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: "#F3F4F6",
+  },
+  statusPill: {
+    backgroundColor: "#F0F7FF",
+    borderWidth: 1,
+    borderColor: "#CBE5FF",
+    borderRadius: 20,
+    paddingVertical: 6,
+    paddingHorizontal: 16,
   },
   itemFooterRow: {
     flexDirection: "row",
