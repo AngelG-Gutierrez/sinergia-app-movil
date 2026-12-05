@@ -4,7 +4,7 @@
     "slug": "sinergia-app-movil",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/sinergia.png",
+    "icon": "./assets/images/sinergia_logo.jpg",
     "scheme": "sinergiaappmovil",
     "userInterfaceStyle": "automatic",
     "ios": {
@@ -16,8 +16,8 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#FFFFFF",
-        "foregroundImage": "./assets/images/sinergia.png",
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/images/sinergia_logo.jpg",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
@@ -31,7 +31,7 @@
     },
     "web": {
       "output": "static",
-      "favicon": "./assets/images/sinergia.png"
+      "favicon": "./assets/images/sinergia_logo.jpg"
     },
     "plugins": [
       "expo-router",
@@ -39,9 +39,8 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#FFFFFF",
-          "image": "./assets/images/sinergia.png",
-          "imageWidth": 220,
-          "resizeMode": "contain"
+          "image": "./assets/images/sinergia_logo.jpg",
+          "imageWidth": 200
         }
       ],
       "@react-native-community/datetimepicker",
