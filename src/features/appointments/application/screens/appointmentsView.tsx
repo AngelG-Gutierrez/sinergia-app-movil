@@ -208,9 +208,7 @@ export function AppointmentsView() {
                 >
                   <MapPin color="#FFFFFF" size={18} style={{ marginTop: 2 }} />
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.nextLocationTitle}>
-                      Consultorio de la clínica
-                    </Text>
+                    <Text style={styles.nextLocationTitle}>Consultorio</Text>
                     <Text style={styles.nextLocationAddress}>
                       Prolongación Victoria #22 Col. Rancho Juanitos, Izúcar de
                       Matamoros, Puebla.

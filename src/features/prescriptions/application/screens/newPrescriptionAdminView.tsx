@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   Calendar,
   Check,
+  ChevronDown,
   ClipboardList,
   Dumbbell,
   Plus,
@@ -11,6 +12,7 @@ import {
   User,
   X,
 } from "lucide-react-native";
+import { useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Image,
@@ -40,11 +42,19 @@ export function NewPrescriptionAdminView() {
     prescriptionId?: string;
   }>();
 
+  const [patientSearch, setPatientSearch] = useState("");
+
   const {
     isEditingPrescription,
     patientId,
     patient,
     isPatientValidated,
+    patientsList,
+    loadingPatients,
+    showPatientPicker,
+    setShowPatientPicker,
+    openPatientPicker,
+    selectPatientById,
     selectedExercises,
     catalogLoading,
     catalogError,
@@ -60,8 +70,6 @@ export function NewPrescriptionAdminView() {
     recordLoading,
     alertConfig,
     hideAlert,
-    handlePatientIdChange,
-    handleValidatePatient,
     handleViewMedicalRecord,
     fetchCatalog,
     openCatalog,
@@ -79,39 +87,247 @@ export function NewPrescriptionAdminView() {
     onClearExerciseParam: () => router.setParams({ exercise: undefined }),
   });
 
+  const filteredPatients = useMemo(() => {
+    const q = patientSearch.trim().toLowerCase();
+    if (!q) return patientsList;
+    return patientsList.filter((item) => item.name.toLowerCase().includes(q));
+  }, [patientsList, patientSearch]);
+
+  const handleSelectPatient = (id: string) => {
+    setPatientSearch("");
+    setShowPatientPicker(false);
+    void selectPatientById(id);
+  };
+
   return (
     <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
       <Stack.Screen options={{ headerShown: false }} />
       <StatusBar barStyle="dark-content" backgroundColor="#CBE5FF" />
 
-      {/* Indicador de carga */}
-      <Modal
-        transparent
-        visible={isLoading || recordLoading}
-        animationType="fade"
+      <ScrollView
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingBottom: Math.max(insets.bottom, 28) },
+        ]}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
       >
-        <View style={styles.overlay}>
-          <View style={styles.loaderCard}>
-            <ActivityIndicator size="large" color="#2B7A9E" />
-            <Text style={styles.loaderText}>
-              {recordLoading ? "Consultando expediente..." : loadingMessage}
-            </Text>
-          </View>
+        <View style={styles.headerRow}>
+          <TouchableOpacity
+            style={styles.backButton}
+            onPress={() => router.replace("/(admin)/prescription")}
+          >
+            <ArrowLeft color="#111827" size={20} />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>
+            {isEditingPrescription
+              ? "Editar prescripción"
+              : "Nueva prescripción"}
+          </Text>
         </View>
-      </Modal>
 
-      {/* Mensajes personalizados */}
-      <Modal transparent visible={alertConfig.visible} animationType="fade">
-        <View style={styles.overlay}>
-          <View style={styles.alertCard}>
-            <Text style={styles.alertTitle}>{alertConfig.title}</Text>
-            <Text style={styles.alertMessage}>{alertConfig.message}</Text>
-            <TouchableOpacity style={styles.primaryButton} onPress={hideAlert}>
-              <Text style={styles.primaryButtonText}>Aceptar</Text>
-            </TouchableOpacity>
-          </View>
+        <Text style={styles.topInstruction}>
+          {isEditingPrescription
+            ? "Estás modificando una prescripción del siguiente paciente:"
+            : "Selecciona el paciente al que deseas asignarle ejercicios:"}
+        </Text>
+
+        <View style={styles.pickerSection}>
+          <TouchableOpacity
+            style={[
+              styles.dropdownTrigger,
+              isEditingPrescription && styles.dropdownDisabled,
+            ]}
+            activeOpacity={0.8}
+            disabled={isLoading || isEditingPrescription}
+            onPress={openPatientPicker}
+          >
+            <User color="#2B7A9E" size={20} />
+            <Text
+              style={[
+                styles.dropdownText,
+                !patient?.name && styles.dropdownPlaceholder,
+              ]}
+              numberOfLines={1}
+            >
+              {patient?.name || "Selecciona un paciente"}
+            </Text>
+            {!isEditingPrescription && (
+              <ChevronDown color="#374151" size={20} />
+            )}
+          </TouchableOpacity>
         </View>
-      </Modal>
+
+        <View style={styles.whiteCard}>
+          <View style={styles.sectionTitleRow}>
+            <ClipboardList color="#111827" size={20} />
+            <Text style={styles.sectionTitle}>Datos del paciente</Text>
+          </View>
+
+          <View style={styles.inputContainer}>
+            <User color="#9CA3AF" size={19} />
+            <TextInput
+              style={styles.input}
+              placeholder="Nombre del paciente"
+              placeholderTextColor="#9CA3AF"
+              value={patient?.name || ""}
+              editable={false}
+            />
+          </View>
+
+          <View style={styles.inputContainer}>
+            <Calendar color="#9CA3AF" size={19} />
+            <TextInput
+              style={styles.input}
+              placeholder="Edad"
+              placeholderTextColor="#9CA3AF"
+              value={patient ? `${patient.age} años` : ""}
+              editable={false}
+            />
+          </View>
+
+          {isPatientValidated && patient && (
+            <View style={styles.patientStatus}>
+              <Check color="#2B7A9E" size={18} />
+              <Text style={styles.patientStatusText}>
+                Paciente seleccionado
+              </Text>
+            </View>
+          )}
+
+          {patient?.hasMedicalRecord && (
+            <TouchableOpacity
+              style={styles.recordButton}
+              onPress={handleViewMedicalRecord}
+              disabled={recordLoading}
+            >
+              <ClipboardList color="#2B7A9E" size={18} />
+              <Text style={styles.recordButtonText}>
+                Consultar expediente médico
+              </Text>
+            </TouchableOpacity>
+          )}
+
+          {isPatientValidated && patient && !patient.hasMedicalRecord && (
+            <Text style={styles.warningText}>
+              Este paciente todavía no cuenta con expediente médico.
+            </Text>
+          )}
+
+          <View style={[styles.sectionTitleRow, { marginTop: 24 }]}>
+            <Dumbbell color="#111827" size={20} />
+            <Text style={styles.sectionTitle}>Ejercicios asignados</Text>
+          </View>
+
+          {selectedExercises.length === 0 ? (
+            <View style={styles.emptyExercises}>
+              <Dumbbell color="#2B7A9E" size={34} />
+              <Text style={styles.emptyTitle}>Aún no agregas ejercicios</Text>
+              <Text style={styles.emptyText}>
+                Selecciona uno o varios ejercicios para configurar su
+                prescripción.
+              </Text>
+            </View>
+          ) : (
+            selectedExercises.map((exercise, index) => (
+              <View key={exercise.key} style={styles.exerciseFormCard}>
+                <View style={styles.exerciseFormHeader}>
+                  <View style={styles.exerciseNumber}>
+                    <Text style={styles.exerciseNumberText}>{index + 1}</Text>
+                  </View>
+
+                  <Text style={styles.exerciseFormTitle} numberOfLines={2}>
+                    {exercise.exerciseName}
+                  </Text>
+
+                  {!isEditingPrescription && (
+                    <TouchableOpacity
+                      onPress={() => removeExercise(exercise.key)}
+                      style={styles.removeButton}
+                    >
+                      <Trash2 color="#DC2626" size={19} />
+                    </TouchableOpacity>
+                  )}
+                </View>
+
+                <Image
+                  source={{ uri: exercise.mediaUrl }}
+                  style={styles.selectedGif}
+                  resizeMode="contain"
+                />
+
+                <Text style={styles.fieldLabel}>
+                  Frecuencia / repeticiones *
+                </Text>
+                <TextInput
+                  style={styles.textInput}
+                  placeholder="Ej. 3 series de 12 repeticiones"
+                  placeholderTextColor="#9CA3AF"
+                  value={exercise.frequency}
+                  onChangeText={(value) =>
+                    updateExerciseField(exercise.key, "frequency", value)
+                  }
+                />
+
+                <Text style={styles.fieldLabel}>Duración estimada *</Text>
+                <TextInput
+                  style={styles.textInput}
+                  placeholder="Ej. 15 minutos"
+                  placeholderTextColor="#9CA3AF"
+                  value={exercise.duration}
+                  onChangeText={(value) =>
+                    updateExerciseField(exercise.key, "duration", value)
+                  }
+                />
+
+                <Text style={styles.fieldLabel}>
+                  Material o equipo (opcional)
+                </Text>
+                <TextInput
+                  style={styles.textInput}
+                  placeholder="Ej. Banda elástica"
+                  placeholderTextColor="#9CA3AF"
+                  value={exercise.equipment}
+                  onChangeText={(value) =>
+                    updateExerciseField(exercise.key, "equipment", value)
+                  }
+                />
+              </View>
+            ))
+          )}
+
+          {!isEditingPrescription && (
+            <TouchableOpacity
+              style={styles.addExerciseButton}
+              onPress={openCatalog}
+              activeOpacity={0.85}
+            >
+              <Plus color="#111827" size={20} />
+              <Text style={styles.addExerciseText}>Agregar ejercicio</Text>
+            </TouchableOpacity>
+          )}
+
+          <TouchableOpacity
+            style={[
+              styles.createButton,
+              (!isPatientValidated ||
+                !patient?.hasMedicalRecord ||
+                selectedExercises.length === 0) &&
+                styles.disabledButton,
+            ]}
+            onPress={handleCreatePrescriptions}
+            disabled={isLoading}
+          >
+            <Text style={styles.createButtonText}>
+              {isEditingPrescription ? "Guardar cambios" : "Confirmar"}
+            </Text>
+          </TouchableOpacity>
+
+          <Text style={styles.requiredNote}>
+            * Campos obligatorios. El equipo o material es opcional.
+          </Text>
+        </View>
+      </ScrollView>
 
       {/* Modal del expediente */}
       <Modal
@@ -225,225 +441,107 @@ export function NewPrescriptionAdminView() {
         </View>
       </Modal>
 
-      <ScrollView
-        contentContainerStyle={[
-          styles.scrollContent,
-          { paddingBottom: Math.max(insets.bottom, 28) },
-        ]}
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.headerRow}>
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={() => router.replace("/(admin)/prescription")}
-          >
-            <ArrowLeft color="#111827" size={20} />
-          </TouchableOpacity>
-          <Text style={styles.headerTitle}>
-            {isEditingPrescription
-              ? "Editar prescripción"
-              : "Nueva prescripción"}
-          </Text>
-        </View>
-
-        <Text style={styles.topInstruction}>
-          {isEditingPrescription
-            ? "Estás modificando una prescripción del siguiente paciente:"
-            : "Ingresa el ID del paciente al que deseas asignarle ejercicios:"}
-        </Text>
-
-        <View style={styles.validateRow}>
-          <TextInput
-            style={styles.idInput}
-            placeholder="ID del paciente"
-            placeholderTextColor="#9CA3AF"
-            value={patientId}
-            onChangeText={handlePatientIdChange}
-            editable={!isLoading && !isEditingPrescription}
-            autoCapitalize="none"
-          />
-
-          {!isEditingPrescription && (
-            <TouchableOpacity
-              style={styles.validateButton}
-              onPress={handleValidatePatient}
-              disabled={isLoading}
-            >
-              <Text style={styles.validateButtonText}>Validar</Text>
-            </TouchableOpacity>
-          )}
-        </View>
-
-        <View style={styles.whiteCard}>
-          <View style={styles.sectionTitleRow}>
-            <ClipboardList color="#111827" size={20} />
-            <Text style={styles.sectionTitle}>Datos del paciente</Text>
-          </View>
-
-          <View style={styles.inputContainer}>
-            <User color="#9CA3AF" size={19} />
-            <TextInput
-              style={styles.input}
-              placeholder="Nombre del paciente"
-              placeholderTextColor="#9CA3AF"
-              value={patient?.name || ""}
-              editable={false}
-            />
-          </View>
-
-          <View style={styles.inputContainer}>
-            <Calendar color="#9CA3AF" size={19} />
-            <TextInput
-              style={styles.input}
-              placeholder="Edad"
-              placeholderTextColor="#9CA3AF"
-              value={patient ? `${patient.age} años` : ""}
-              editable={false}
-            />
-          </View>
-
-          {isPatientValidated && patient && (
-            <View style={styles.patientStatus}>
-              <Check color="#2B7A9E" size={18} />
-              <Text style={styles.patientStatusText}>Paciente validado</Text>
+      {/* Selector de pacientes a pantalla completa con capa View */}
+      {showPatientPicker && (
+        <View style={styles.inlineOverlay}>
+          <View style={styles.catalogModal}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Seleccionar paciente</Text>
+              <TouchableOpacity
+                onPress={() => {
+                  setShowPatientPicker(false);
+                  setPatientSearch("");
+                }}
+              >
+                <X color="#111827" size={22} />
+              </TouchableOpacity>
             </View>
-          )}
 
-          {patient?.hasMedicalRecord && (
-            <TouchableOpacity
-              style={styles.recordButton}
-              onPress={handleViewMedicalRecord}
-              disabled={recordLoading}
-            >
-              <ClipboardList color="#2B7A9E" size={18} />
-              <Text style={styles.recordButtonText}>
-                Consultar expediente médico
-              </Text>
-            </TouchableOpacity>
-          )}
-
-          {isPatientValidated && patient && !patient.hasMedicalRecord && (
-            <Text style={styles.warningText}>
-              Este paciente todavía no cuenta con expediente médico.
-            </Text>
-          )}
-
-          <View style={[styles.sectionTitleRow, { marginTop: 24 }]}>
-            <Dumbbell color="#111827" size={20} />
-            <Text style={styles.sectionTitle}>Ejercicios asignados</Text>
-          </View>
-
-          {selectedExercises.length === 0 ? (
-            <View style={styles.emptyExercises}>
-              <Dumbbell color="#2B7A9E" size={34} />
-              <Text style={styles.emptyTitle}>Aún no agregas ejercicios</Text>
-              <Text style={styles.emptyText}>
-                Selecciona uno o varios ejercicios para configurar su
-                prescripción.
-              </Text>
+            <View style={styles.searchContainer}>
+              <Search color="#9CA3AF" size={19} />
+              <TextInput
+                style={styles.searchInput}
+                placeholder="Buscar paciente..."
+                placeholderTextColor="#9CA3AF"
+                value={patientSearch}
+                onChangeText={setPatientSearch}
+              />
             </View>
-          ) : (
-            selectedExercises.map((exercise, index) => (
-              <View key={exercise.key} style={styles.exerciseFormCard}>
-                <View style={styles.exerciseFormHeader}>
-                  <View style={styles.exerciseNumber}>
-                    <Text style={styles.exerciseNumberText}>{index + 1}</Text>
-                  </View>
 
-                  <Text style={styles.exerciseFormTitle} numberOfLines={2}>
-                    {exercise.exerciseName}
-                  </Text>
-
-                  {!isEditingPrescription && (
-                    <TouchableOpacity
-                      onPress={() => removeExercise(exercise.key)}
-                      style={styles.removeButton}
-                    >
-                      <Trash2 color="#DC2626" size={19} />
-                    </TouchableOpacity>
-                  )}
-                </View>
-
-                <Image
-                  source={{ uri: exercise.mediaUrl }}
-                  style={styles.selectedGif}
-                  resizeMode="contain"
-                />
-
-                <Text style={styles.fieldLabel}>
-                  Frecuencia / repeticiones *
-                </Text>
-                <TextInput
-                  style={styles.textInput}
-                  placeholder="Ej. 3 series de 12 repeticiones"
-                  placeholderTextColor="#9CA3AF"
-                  value={exercise.frequency}
-                  onChangeText={(value) =>
-                    updateExerciseField(exercise.key, "frequency", value)
-                  }
-                />
-
-                <Text style={styles.fieldLabel}>Duración estimada *</Text>
-                <TextInput
-                  style={styles.textInput}
-                  placeholder="Ej. 15 minutos"
-                  placeholderTextColor="#9CA3AF"
-                  value={exercise.duration}
-                  onChangeText={(value) =>
-                    updateExerciseField(exercise.key, "duration", value)
-                  }
-                />
-
-                <Text style={styles.fieldLabel}>
-                  Material o equipo (opcional)
-                </Text>
-                <TextInput
-                  style={styles.textInput}
-                  placeholder="Ej. Banda elástica"
-                  placeholderTextColor="#9CA3AF"
-                  value={exercise.equipment}
-                  onChangeText={(value) =>
-                    updateExerciseField(exercise.key, "equipment", value)
-                  }
-                />
+            {loadingPatients ? (
+              <View style={styles.catalogLoading}>
+                <ActivityIndicator size="large" color="#2B7A9E" />
+                <Text style={styles.loaderText}>Cargando pacientes...</Text>
               </View>
-            ))
-          )}
+            ) : (
+              <ScrollView
+                showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+              >
+                {filteredPatients.map((item) => {
+                  const isSelected = item.id === patientId;
+                  return (
+                    <TouchableOpacity
+                      key={item.id}
+                      style={[
+                        styles.patientOptionRow,
+                        isSelected && styles.patientOptionRowSelected,
+                      ]}
+                      activeOpacity={0.8}
+                      onPress={() => handleSelectPatient(item.id)}
+                    >
+                      <User
+                        color={isSelected ? "#FFFFFF" : "#2B7A9E"}
+                        size={18}
+                      />
+                      <Text
+                        style={[
+                          styles.patientOptionName,
+                          isSelected && styles.patientOptionNameSelected,
+                        ]}
+                        numberOfLines={1}
+                      >
+                        {item.name}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
 
-          {!isEditingPrescription && (
-            <TouchableOpacity
-              style={styles.addExerciseButton}
-              onPress={openCatalog}
-              activeOpacity={0.85}
-            >
-              <Plus color="#111827" size={20} />
-              <Text style={styles.addExerciseText}>Asignar ejercicio</Text>
-            </TouchableOpacity>
-          )}
-
-          <TouchableOpacity
-            style={[
-              styles.createButton,
-              (!isPatientValidated ||
-                !patient?.hasMedicalRecord ||
-                selectedExercises.length === 0) &&
-                styles.disabledButton,
-            ]}
-            onPress={handleCreatePrescriptions}
-            disabled={isLoading}
-          >
-            <Text style={styles.createButtonText}>
-              {isEditingPrescription
-                ? "Guardar cambios"
-                : "Confirmar asignación"}
-            </Text>
-          </TouchableOpacity>
-
-          <Text style={styles.requiredNote}>
-            - Campos obligatorios. El equipo o material es opcional.
-          </Text>
+                {filteredPatients.length === 0 && (
+                  <Text style={styles.emptyText}>
+                    No se encontraron pacientes.
+                  </Text>
+                )}
+              </ScrollView>
+            )}
+          </View>
         </View>
-      </ScrollView>
+      )}
+
+      {/* Indicador de carga en capa View */}
+      {(isLoading || recordLoading) && (
+        <View style={styles.inlineOverlay}>
+          <View style={styles.loaderCard}>
+            <ActivityIndicator size="large" color="#2B7A9E" />
+            <Text style={styles.loaderText}>
+              {recordLoading ? "Consultando expediente..." : loadingMessage}
+            </Text>
+          </View>
+        </View>
+      )}
+
+      {/* Mensajes personalizados en capa View */}
+      {alertConfig.visible && (
+        <View style={styles.inlineOverlay}>
+          <View style={styles.alertCard}>
+            <Text style={styles.alertTitle}>{alertConfig.title}</Text>
+            <Text style={styles.alertMessage}>{alertConfig.message}</Text>
+            <TouchableOpacity style={styles.primaryButton} onPress={hideAlert}>
+              <Text style={styles.primaryButtonText}>Aceptar</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      )}
     </SafeAreaView>
   );
 }
@@ -474,32 +572,58 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     paddingHorizontal: 20,
   },
-  validateRow: {
-    flexDirection: "row",
-    gap: 12,
+  pickerSection: {
     marginBottom: 20,
     paddingHorizontal: 20,
   },
-  idInput: {
-    flex: 1,
-    backgroundColor: "#F3F4F6",
+  dropdownTrigger: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    backgroundColor: "#FFFFFF",
     borderWidth: 1,
-    borderColor: "#D1D5DB",
+    borderColor: "#2B7A9E",
     borderRadius: 12,
-    paddingHorizontal: 16,
-    height: 48,
+    paddingHorizontal: 14,
+    height: 50,
+  },
+  dropdownDisabled: {
+    backgroundColor: "#F3F4F6",
+    borderColor: "#D1D5DB",
+  },
+  dropdownText: {
+    flex: 1,
     fontSize: 14,
+    fontWeight: "600",
     color: "#111827",
   },
-  validateButton: {
-    backgroundColor: "#2B7A9E",
-    borderRadius: 12,
-    paddingHorizontal: 22,
-    height: 48,
-    alignItems: "center",
-    justifyContent: "center",
+  dropdownPlaceholder: {
+    color: "#6B7280",
+    fontWeight: "400",
   },
-  validateButtonText: { color: "#FFFFFF", fontSize: 14, fontWeight: "bold" },
+  patientOptionRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    borderRadius: 10,
+    backgroundColor: "#F3F4F6",
+    marginBottom: 8,
+  },
+  patientOptionRowSelected: {
+    backgroundColor: "#2B7A9E",
+  },
+  patientOptionName: {
+    flex: 1,
+    fontSize: 14,
+    fontWeight: "500",
+    color: "#111827",
+  },
+  patientOptionNameSelected: {
+    color: "#FFFFFF",
+    fontWeight: "bold",
+  },
   whiteCard: {
     backgroundColor: "#FFFFFF",
     borderTopLeftRadius: 28,
@@ -659,6 +783,19 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     padding: 20,
+  },
+  inlineOverlay: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: "rgba(0,0,0,0.5)",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 18,
+    zIndex: 999,
+    elevation: 999,
   },
   loaderCard: {
     backgroundColor: "#FFFFFF",

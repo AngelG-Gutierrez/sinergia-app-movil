@@ -4,12 +4,23 @@ import {
   usePatientAppointmentsQuery,
 } from "@/features/appointments/application/hooks/useAppointments";
 import { useAuth } from "@/features/auth/application/providers/authProvider";
-import { router, Stack } from "expo-router";
-import { ArrowLeft, Calendar, Clock, FileText, Info, User } from "lucide-react-native";
+import { useClinicServicesQuery } from "@/features/clinicServices/application/hooks/useClinicServicesQuery";
+import { router, Stack, useLocalSearchParams } from "expo-router";
+import {
+  ArrowLeft,
+  Calendar,
+  ChevronDown,
+  Clock,
+  FileText,
+  Info,
+  User,
+  X,
+} from "lucide-react-native";
 import { useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
+  Modal,
   Pressable,
   ScrollView,
   StatusBar,
@@ -43,6 +54,16 @@ const BASE_TIME_SLOTS = [
   "08:00 p.m",
 ];
 
+const SELECT_REASON_PLACEHOLDER = "Selecciona una opción";
+const DEFAULT_FIRST_VISIT_REASON = "Cita de valoración";
+
+const normalizeForMatch = (value: string) =>
+  value
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
+
 const calculateAge = (birthDateStr?: string): number | null => {
   if (!birthDateStr) return null;
   const birth = new Date(birthDateStr);
@@ -60,15 +81,17 @@ const calculateAge = (birthDateStr?: string): number | null => {
   return age;
 };
 
-// Helper para comparar horarios sin importar puntos o espacios ("10:00 a.m." vs "10:00 a.m")
 const normalizeTime = (t: string) =>
   t.toLowerCase().replace(/\./g, "").replace(/\s+/g, " ").trim();
 
 export function NewAppointmentView() {
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
+  const params = useLocalSearchParams<{
+    reason?: string;
+    serviceId?: string;
+  }>();
 
-  // Fecha inicial por defecto: mañana en hora local (para evitar horarios ya pasados)
   const tomorrowIso = useMemo(() => {
     const d = new Date();
     d.setDate(d.getDate() + 1);
@@ -78,36 +101,105 @@ export function NewAppointmentView() {
   const [selectedDate, setSelectedDate] = useState<string>(tomorrowIso);
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [selectedTime, setSelectedTime] = useState("09:00 a.m");
+  const [selectedReason, setSelectedReason] = useState<string>(
+    params.reason?.trim() || "",
+  );
+  const [showReasonModal, setShowReasonModal] = useState(false);
 
-  // Obtenemos las citas del paciente para determinar si es primera vez o seguimiento
   const { data: patientAppointments = [] } = usePatientAppointmentsQuery();
   const { data: occupiedSlots = [] } = useOccupiedSlotsQuery(selectedDate);
+  const { data: clinicServices = [], isLoading: isLoadingServices } =
+    useClinicServicesQuery();
   const { mutate: createAppointment, isPending } =
     useCreateAppointmentMutation();
 
-  // Si ya tiene al menos una cita válida (no cancelada), las siguientes son de seguimiento
-  const appointmentReason = useMemo(() => {
-    const hasPreviousOrActiveAppointment = patientAppointments.some(
-      (app) => app.status.toLowerCase() !== "cancelada",
+  const hasPreviousAppointments = useMemo(
+    () =>
+      patientAppointments.some(
+        (app) => app.status.toLowerCase() !== "cancelada",
+      ),
+    [patientAppointments],
+  );
+
+  const reasonOptions = useMemo(() => {
+    const serviceTitles = clinicServices
+      .map((service) => service.title?.trim())
+      .filter((title): title is string => Boolean(title));
+
+    const options = [...serviceTitles];
+
+    if (
+      params.reason?.trim() &&
+      !options.some(
+        (item) => normalizeForMatch(item) === normalizeForMatch(params.reason!),
+      )
+    ) {
+      options.unshift(params.reason.trim());
+    }
+
+    if (
+      !hasPreviousAppointments &&
+      !options.some(
+        (item) =>
+          normalizeForMatch(item) ===
+          normalizeForMatch(DEFAULT_FIRST_VISIT_REASON),
+      )
+    ) {
+      options.unshift(DEFAULT_FIRST_VISIT_REASON);
+    }
+
+    return options;
+  }, [clinicServices, hasPreviousAppointments, params.reason]);
+
+  const initialFirstVisitReason = useMemo(() => {
+    const matchedService = reasonOptions.find(
+      (item) =>
+        normalizeForMatch(item) ===
+        normalizeForMatch(DEFAULT_FIRST_VISIT_REASON),
     );
-    return hasPreviousOrActiveAppointment
-      ? "Cita de seguimiento"
-      : "Cita de Valoración";
-  }, [patientAppointments]);
+    return matchedService || DEFAULT_FIRST_VISIT_REASON;
+  }, [reasonOptions]);
+
+  useEffect(() => {
+    const paramReason = params.reason?.trim();
+    if (paramReason) {
+      const matched = reasonOptions.find(
+        (item) => normalizeForMatch(item) === normalizeForMatch(paramReason),
+      );
+      setSelectedReason(matched || paramReason);
+      return;
+    }
+
+    if (!hasPreviousAppointments) {
+      setSelectedReason((prev) => prev || initialFirstVisitReason);
+    } else if (
+      selectedReason &&
+      reasonOptions.length > 0 &&
+      !reasonOptions.includes(selectedReason)
+    ) {
+      setSelectedReason("");
+    }
+  }, [
+    params.reason,
+    hasPreviousAppointments,
+    initialFirstVisitReason,
+    reasonOptions,
+    selectedReason,
+  ]);
+
+  const displayedReasonText = selectedReason || SELECT_REASON_PLACEHOLDER;
 
   const patientAge = useMemo(
     () => calculateAge(user?.birthDate),
     [user?.birthDate],
   );
 
-  // Formatea "AAAA-MM-DD" a "DD / MM / AAAA"
   const formattedDateDisplay = useMemo(() => {
     if (!selectedDate) return "dd / mm / aaaa";
     const [year, month, day] = selectedDate.split("-");
     return `${day} / ${month} / ${year}`;
   }, [selectedDate]);
 
-  // Cruza los horarios base con los ocupados en el backend para esa fecha
   const timeSlots = useMemo(() => {
     return BASE_TIME_SLOTS.map((time) => {
       const isOccupied = occupiedSlots.some(
@@ -120,7 +212,6 @@ export function NewAppointmentView() {
     });
   }, [occupiedSlots]);
 
-  // Si al cambiar de fecha la hora seleccionada está ocupada, selecciona la primera disponible
   useEffect(() => {
     const currentSlot = timeSlots.find((s) => s.time === selectedTime);
     if (!currentSlot || !currentSlot.available) {
@@ -149,18 +240,26 @@ export function NewAppointmentView() {
       return;
     }
 
+    if (!selectedReason.trim()) {
+      Alert.alert(
+        "Motivo requerido",
+        "Por favor selecciona una opción para el motivo de la consulta.",
+      );
+      return;
+    }
+
     const isoDateTime = combineDateAndTime(selectedDate, selectedTime);
 
     createAppointment(
       {
         date: isoDateTime,
-        reason: appointmentReason,
+        reason: selectedReason.trim(),
       },
       {
         onSuccess: () => {
           Alert.alert(
             "¡Cita confirmada!",
-            `Tu ${appointmentReason.toLowerCase()} ha sido agendada correctamente.`,
+            `Tu cita por "${selectedReason.trim()}" ha sido agendada correctamente.`,
             [
               {
                 text: "Ver mis citas",
@@ -195,7 +294,14 @@ export function NewAppointmentView() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.titleSection}>
-          <View style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12 }}>
+          <View
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: 12,
+            }}
+          >
             <TouchableOpacity
               style={styles.backButton}
               onPress={() => router.replace("/(patient)/appointments")}
@@ -209,8 +315,8 @@ export function NewAppointmentView() {
           <View style={{ flex: 1 }}>
             <Text style={styles.screenTitle}>Agendar cita</Text>
             <Text style={styles.screenSubtitle}>
-              Selecciona la fecha y hora que mejor se adapte a ti. Tu cita
-              estará lista en segundos.
+              Selecciona el servicio, fecha y hora que mejor se adapte a ti. Tu
+              cita estará lista en segundos.
             </Text>
           </View>
         </View>
@@ -398,13 +504,28 @@ export function NewAppointmentView() {
             </View>
           </View>
 
-          <View style={styles.readOnlyInput}>
+          <TouchableOpacity
+            style={styles.selectInput}
+            activeOpacity={0.8}
+            onPress={() => setShowReasonModal(true)}
+          >
             <FileText color="#000000" size={20} style={styles.inputIcon} />
-            <View>
+            <View style={{ flex: 1 }}>
               <Text style={styles.inputLabel}>Motivo de la consulta</Text>
-              <Text style={styles.inputValue}>{appointmentReason}</Text>
+              <Text
+                style={[
+                  styles.selectValueText,
+                  !selectedReason && styles.selectPlaceholderText,
+                ]}
+                numberOfLines={1}
+              >
+                {isLoadingServices
+                  ? "Cargando servicios..."
+                  : displayedReasonText}
+              </Text>
             </View>
-          </View>
+            <ChevronDown color="#374151" size={20} />
+          </TouchableOpacity>
 
           <View style={styles.confirmationDetailsRow}>
             <View style={[styles.readOnlyInput, { flex: 1, marginBottom: 0 }]}>
@@ -443,6 +564,70 @@ export function NewAppointmentView() {
           </TouchableOpacity>
         </View>
       </ScrollView>
+
+      {/* Modal selector de motivo / servicio de la clínica */}
+      <Modal
+        visible={showReasonModal}
+        transparent
+        animationType="fade"
+        statusBarTranslucent
+        onRequestClose={() => setShowReasonModal(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalCard}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Motivo de la consulta</Text>
+              <TouchableOpacity
+                style={styles.modalCloseBtn}
+                onPress={() => setShowReasonModal(false)}
+              >
+                <X color="#111827" size={20} />
+              </TouchableOpacity>
+            </View>
+
+            {isLoadingServices ? (
+              <View style={styles.modalLoading}>
+                <ActivityIndicator size="small" color="#2B7A9E" />
+                <Text style={styles.modalLoadingText}>
+                  Cargando servicios disponibles...
+                </Text>
+              </View>
+            ) : (
+              <ScrollView
+                style={styles.modalList}
+                showsVerticalScrollIndicator={false}
+              >
+                {reasonOptions.map((option) => {
+                  const isSelected = option === selectedReason;
+                  return (
+                    <TouchableOpacity
+                      key={option}
+                      style={[
+                        styles.reasonOptionItem,
+                        isSelected && styles.reasonOptionItemSelected,
+                      ]}
+                      activeOpacity={0.8}
+                      onPress={() => {
+                        setSelectedReason(option);
+                        setShowReasonModal(false);
+                      }}
+                    >
+                      <Text
+                        style={[
+                          styles.reasonOptionText,
+                          isSelected && styles.reasonOptionTextSelected,
+                        ]}
+                      >
+                        {option}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </ScrollView>
+            )}
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -530,6 +715,17 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     marginBottom: 12,
   },
+  selectInput: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#F8FAFC",
+    borderWidth: 1,
+    borderColor: "#2B7A9E",
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    marginBottom: 12,
+  },
   inputIcon: {
     marginRight: 10,
   },
@@ -542,6 +738,16 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: "#4B5563",
     marginTop: 1,
+  },
+  selectValueText: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: "#111827",
+    marginTop: 1,
+  },
+  selectPlaceholderText: {
+    color: "#6B7280",
+    fontWeight: "500",
   },
   infoBanner: {
     flexDirection: "row",
@@ -661,6 +867,70 @@ const styles = StyleSheet.create({
   confirmBtnText: {
     color: "#FFFFFF",
     fontSize: 14,
+    fontWeight: "bold",
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0, 0, 0, 0.5)",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 20,
+  },
+  modalCard: {
+    width: "100%",
+    maxHeight: "75%",
+    backgroundColor: "#FFFFFF",
+    borderRadius: 20,
+    padding: 18,
+  },
+  modalHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 12,
+  },
+  modalTitle: {
+    fontSize: 17,
+    fontWeight: "bold",
+    color: "#111827",
+  },
+  modalCloseBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: "#F3F4F6",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  modalList: {
+    maxHeight: 320,
+  },
+  modalLoading: {
+    paddingVertical: 20,
+    alignItems: "center",
+    gap: 8,
+  },
+  modalLoadingText: {
+    fontSize: 13,
+    color: "#4B5563",
+  },
+  reasonOptionItem: {
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    borderRadius: 10,
+    backgroundColor: "#F3F4F6",
+    marginBottom: 8,
+  },
+  reasonOptionItemSelected: {
+    backgroundColor: "#2B7A9E",
+  },
+  reasonOptionText: {
+    fontSize: 14,
+    color: "#111827",
+    fontWeight: "500",
+  },
+  reasonOptionTextSelected: {
+    color: "#FFFFFF",
     fontWeight: "bold",
   },
 });

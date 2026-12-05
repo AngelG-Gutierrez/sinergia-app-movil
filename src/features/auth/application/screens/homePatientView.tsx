@@ -1,5 +1,9 @@
 import { useNextAppointmentQuery } from "@/features/appointments/application/hooks/useAppointments";
 import { toLocalDateString } from "@/features/appointments/domain/utils/appointment-date.util";
+import {
+  PhysioServiceItem,
+  useClinicServicesQuery,
+} from "@/features/clinicServices/application/hooks/useClinicServicesQuery";
 import { usePrescriptions } from "@/features/prescriptions/application/hooks/usePrescriptions";
 import { FontAwesome6, Ionicons } from "@expo/vector-icons";
 import { router, Stack } from "expo-router";
@@ -11,6 +15,7 @@ import {
 } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import {
+  ActivityIndicator,
   Alert,
   Image,
   ImageBackground,
@@ -30,62 +35,8 @@ import {
 } from "react-native-safe-area-context";
 import { useAuth } from "../providers/authProvider";
 
-// Boceto: tu compañero puede reemplazar cada `backgroundImage` por un `require("@/assets/...")`
-// o por `{ uri: "https://..." }` según la imagen alusiva de cada servicio.
-interface PhysioServiceItem {
-  id: string;
-  title: string;
-  description: string;
-  cost: string;
-  backgroundImage?: ImageSourcePropType | string;
-}
-
 const DEFAULT_SERVICE_IMAGE: ImageSourcePropType = require("@/assets/images/LogoSinergia.png");
 
-const PHYSIO_SERVICES: PhysioServiceItem[] = [
-  {
-    id: "srv-1",
-    title: "Valoración Fisioterapéutica Inicial",
-    description:
-      "Evaluación integral postural, muscular y articular para identificar el origen de la molestia y diseñar un plan de rehabilitación personalizado.",
-    cost: "$450.00 MXN",
-    backgroundImage: DEFAULT_SERVICE_IMAGE, // Boceto: imagen alusiva a valoración física
-  },
-  {
-    id: "srv-2",
-    title: "Rehabilitación Deportiva",
-    description:
-      "Tratamiento enfocado en la recuperación de lesiones musculares, esguinces, tendinitis y readaptación física segura para volver al entrenamiento.",
-    cost: "$500.00 MXN",
-    backgroundImage: DEFAULT_SERVICE_IMAGE, // Boceto: imagen alusiva a rehabilitación deportiva
-  },
-  {
-    id: "srv-3",
-    title: "Terapia Manual y Descarga Muscular",
-    description:
-      "Técnicas manuales especializadas para aliviar contracturas, rigidez cervical o lumbar y mejorar la movilidad articular.",
-    cost: "$480.00 MXN",
-    backgroundImage: DEFAULT_SERVICE_IMAGE, // Boceto: imagen alusiva a terapia manual
-  },
-  { 
-    id: "srv-4",
-    title: "Electroterapia y Ultrasonido Terapéutico",
-    description:
-      "Aplicación de agentes físicos de baja y media frecuencia para disminuir inflamación, controlar el dolor y acelerar la reparación tisular.",
-    cost: "$420.00 MXN",
-    backgroundImage: DEFAULT_SERVICE_IMAGE, // Boceto: imagen alusiva a electroterapia/ultrasonido
-  },
-  {
-    id: "srv-5",
-    title: "Rehabilitación Postoperatoria",
-    description:
-      "Acompañamiento progresivo después de cirugías ortopédicas para recuperar fuerza, rango de movimiento y funcionalidad diaria.",
-    cost: "$550.00 MXN",
-    backgroundImage: DEFAULT_SERVICE_IMAGE, // Boceto: imagen alusiva a rehabilitación postoperatoria
-  },
-];
-
-// Configura aquí WhatsApp (wa.link) y el número telefónico cuando los tengas listos.
 const CONTACT_CONFIG = {
   whatsappUrl: "https://wa.link/hn2u9x",
   facebookUrl: "https://www.facebook.com/share/1WWzJ8mffT/",
@@ -93,6 +44,13 @@ const CONTACT_CONFIG = {
     "https://www.instagram.com/fisiosinergia12?lqvp=MTdsOXFieXRxbmgybQ==",
   phoneNumber: "+522431271086",
 };
+
+const normalizeTitle = (value?: string) =>
+  (value || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
 
 const formatToDdMmYyyy = (dateInput?: string | Date | null): string => {
   if (!dateInput) return "dd / mm / aaaa";
@@ -120,6 +78,23 @@ export function HomePatientScreen() {
 
   const { data: nextAppointment } = useNextAppointmentQuery();
   const { totalExercises } = usePrescriptions();
+  const {
+    data: rawServices = [],
+    isLoading: isLoadingServices,
+    isError: isServicesError,
+  } = useClinicServicesQuery();
+
+  const physioServices = useMemo(() => {
+    const list = [...rawServices];
+    list.sort((a, b) => {
+      const aIsValuation = normalizeTitle(a.title) === "cita de valoracion";
+      const bIsValuation = normalizeTitle(b.title) === "cita de valoracion";
+      if (aIsValuation && !bIsValuation) return -1;
+      if (!aIsValuation && bIsValuation) return 1;
+      return 0;
+    });
+    return list;
+  }, [rawServices]);
 
   const [selectedService, setSelectedService] =
     useState<PhysioServiceItem | null>(null);
@@ -288,26 +263,45 @@ export function HomePatientScreen() {
             </Text>
           </View>
 
-          {PHYSIO_SERVICES.map((service) => (
-            <ImageBackground
-              key={service.id}
-              source={resolveServiceImageSource(service.backgroundImage)}
-              style={styles.serviceItemBg}
-              imageStyle={styles.serviceItemBgImage}
-              resizeMode="cover"
-            >
-              <View style={styles.serviceItemOverlay}>
-                <Text style={styles.serviceItemTitle}>{service.title}</Text>
-                <TouchableOpacity
-                  style={styles.serviceDetailsBtn}
-                  activeOpacity={0.85}
-                  onPress={() => setSelectedService(service)}
-                >
-                  <Text style={styles.serviceDetailsBtnText}>Más detalles</Text>
-                </TouchableOpacity>
-              </View>
-            </ImageBackground>
-          ))}
+          {isLoadingServices ? (
+            <View style={styles.servicesStatusBox}>
+              <ActivityIndicator size="small" color="#237397" />
+              <Text style={styles.servicesStatusText}>
+                Cargando servicios...
+              </Text>
+            </View>
+          ) : isServicesError ? (
+            <Text style={styles.servicesStatusText}>
+              No fue posible cargar los servicios disponibles.
+            </Text>
+          ) : physioServices.length === 0 ? (
+            <Text style={styles.servicesStatusText}>
+              No hay servicios disponibles por el momento.
+            </Text>
+          ) : (
+            physioServices.map((service) => (
+              <ImageBackground
+                key={service.id}
+                source={resolveServiceImageSource(service.backgroundImage)}
+                style={styles.serviceItemBg}
+                imageStyle={styles.serviceItemBgImage}
+                resizeMode="cover"
+              >
+                <View style={styles.serviceItemOverlay}>
+                  <Text style={styles.serviceItemTitle}>{service.title}</Text>
+                  <TouchableOpacity
+                    style={styles.serviceDetailsBtn}
+                    activeOpacity={0.85}
+                    onPress={() => setSelectedService(service)}
+                  >
+                    <Text style={styles.serviceDetailsBtnText}>
+                      Más detalles
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              </ImageBackground>
+            ))
+          )}
         </View>
 
         {/* Botones de contacto con iconos reales */}
@@ -385,7 +379,7 @@ export function HomePatientScreen() {
             </Text>
 
             <View style={styles.modalCostBox}>
-              <Text style={styles.modalCostLabel}>Costo estimado</Text>
+              <Text style={styles.modalCostLabel}>Costo</Text>
               <Text style={styles.modalCostValue}>{selectedService?.cost}</Text>
             </View>
 
@@ -517,7 +511,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: "600",
   },
-emptyAppointmentTitle: {
+  emptyAppointmentTitle: {
     fontSize: 13,
     fontWeight: "bold",
     color: "#111827",
@@ -685,7 +679,7 @@ emptyAppointmentTitle: {
     shadowOpacity: 0.15,
     shadowRadius: 3,
   },
-servicesCard: {
+  servicesCard: {
     backgroundColor: "#FFFFFF",
     borderRadius: 18,
     padding: 16,
@@ -738,7 +732,7 @@ servicesCard: {
     fontSize: 12,
     fontWeight: "600",
   },
-modalOverlay: {
+  modalOverlay: {
     flex: 1,
     backgroundColor: "rgba(0, 0, 0, 0.5)",
     justifyContent: "center",
@@ -751,7 +745,7 @@ modalOverlay: {
     borderRadius: 20,
     padding: 20,
   },
-modalHeader: {
+  modalHeader: {
     marginBottom: 14,
   },
   modalTitle: {
@@ -779,6 +773,7 @@ modalHeader: {
     color: "#374151",
     lineHeight: 20,
     marginBottom: 16,
+    textAlign: "justify",
   },
   modalCostBox: {
     backgroundColor: "#CBE5FF",
@@ -828,5 +823,17 @@ modalHeader: {
     color: "#FFFFFF",
     fontSize: 14,
     fontWeight: "bold",
+  },
+  servicesStatusBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    paddingVertical: 14,
+  },
+  servicesStatusText: {
+    fontSize: 13,
+    color: "#4B5563",
+    textAlign: "center",
   },
 });

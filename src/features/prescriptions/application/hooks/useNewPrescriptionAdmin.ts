@@ -1,3 +1,4 @@
+import { httpClient } from "@/core/api/axios.adapter";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -8,6 +9,12 @@ import {
 } from "../../domain/entities/prescriptions.entity";
 import { prescriptionsRepository } from "../../infraestructure/di/prescriptions.di";
 import { useExerciseCatalog } from "./useExerciseCatalog";
+
+export interface PatientOption {
+  id: string;
+  name: string;
+  email?: string;
+}
 
 const normalizeForSearch = (value: string): string =>
   value
@@ -39,6 +46,10 @@ export function useNewPrescriptionAdmin({
   const [patientId, setPatientId] = useState("");
   const [patient, setPatient] = useState<PatientRecordSummary | null>(null);
   const [isPatientValidated, setIsPatientValidated] = useState(false);
+
+  const [patientsList, setPatientsList] = useState<PatientOption[]>([]);
+  const [loadingPatients, setLoadingPatients] = useState(false);
+  const [showPatientPicker, setShowPatientPicker] = useState(false);
 
   const [selectedExercises, setSelectedExercises] = useState<
     SelectedExercise[]
@@ -98,10 +109,46 @@ export function useNewPrescriptionAdmin({
     callback();
   };
 
+  const fetchPatientsList = useCallback(async () => {
+    setLoadingPatients(true);
+    try {
+      const response = await httpClient.get<
+        PatientOption[] | { data?: PatientOption[]; users?: PatientOption[] }
+      >("/users/patients");
+
+      const list = Array.isArray(response)
+        ? response
+        : Array.isArray(response?.data)
+          ? response.data
+          : Array.isArray(response?.users)
+            ? response.users
+            : [];
+
+      setPatientsList(
+        list
+          .filter((item) => Boolean(item?.id && item?.name))
+          .map((item) => ({
+            id: item.id,
+            name: item.name,
+            email: item.email,
+          })),
+      );
+    } catch (error) {
+      console.error("Error cargando lista de pacientes:", error);
+    } finally {
+      setLoadingPatients(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void fetchPatientsList();
+  }, [fetchPatientsList]);
+
   const resetForm = () => {
     setPatientId("");
     setPatient(null);
     setIsPatientValidated(false);
+    setShowPatientPicker(false);
     setSelectedExercises([]);
     setShowRecord(false);
     setMedicalRecord(null);
@@ -174,6 +221,50 @@ export function useNewPrescriptionAdmin({
     loadPrescriptionForEdit();
   }, [isEditingPrescription, prescriptionId, patientIdParam]);
 
+  const selectPatientById = async (targetPatientId: string) => {
+    const cleanId = targetPatientId.trim();
+    if (!cleanId) return;
+
+    setShowPatientPicker(false);
+    setPatientId(cleanId);
+    setPatient(null);
+    setIsPatientValidated(false);
+    setMedicalRecord(null);
+    setShowRecord(false);
+
+    setIsLoading(true);
+    setLoadingMessage("Cargando información del paciente...");
+
+    try {
+      const patientData = await prescriptionsRepository.getPatientById(cleanId);
+      setPatient(patientData);
+      setIsPatientValidated(true);
+
+      if (!patientData.hasMedicalRecord) {
+        showAlert(
+          "Sin expediente médico",
+          "El paciente no cuenta con expediente médico. No podrá recibir prescripciones hasta que se registre uno.",
+        );
+      }
+    } catch (error: unknown) {
+      console.error("Error obteniendo paciente:", error);
+      const err = error as { message?: string; status?: number };
+      showAlert(
+        "Error",
+        err?.message || "No fue posible cargar la información del paciente.",
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const openPatientPicker = () => {
+    if (patientsList.length === 0 && !loadingPatients) {
+      void fetchPatientsList();
+    }
+    setShowPatientPicker(true);
+  };
+
   const handlePatientIdChange = (value: string) => {
     setPatientId(value);
     setPatient(null);
@@ -184,56 +275,10 @@ export function useNewPrescriptionAdmin({
 
   const handleValidatePatient = async () => {
     if (!patientId.trim()) {
-      showAlert("Campo vacío", "Ingresa el ID del paciente.");
+      showAlert("Paciente requerido", "Selecciona un paciente de la lista.");
       return;
     }
-
-    setIsLoading(true);
-    setLoadingMessage("Validando información del paciente...");
-
-    try {
-      const patientData = await prescriptionsRepository.getPatientById(
-        patientId.trim(),
-      );
-      setPatient(patientData);
-      setIsPatientValidated(true);
-
-      showAlert(
-        "Paciente encontrado",
-        patientData.hasMedicalRecord
-          ? "Sus datos se cargaron correctamente. Ya cuenta con expediente médico."
-          : "El paciente no cuenta con expediente médico. No podrá recibir prescripciones hasta que se registre uno.",
-      );
-    } catch (error: unknown) {
-      console.error("Error validando paciente:", error);
-      const err = error as { message?: string; status?: number };
-
-      if (err?.message === "SESSION_EXPIRED") {
-        showAlert(
-          "Error de conexión",
-          "Tu sesión expiró. Inicia sesión nuevamente.",
-        );
-      } else if (err?.message === "API_URL_NOT_CONFIGURED") {
-        showAlert("Error de conexión", "No se encontró EXPO_PUBLIC_API_URL.");
-      } else if (err?.status === 404) {
-        showAlert(
-          "Paciente no encontrado",
-          err?.message || "Ocurrió un error inesperado.",
-        );
-      } else if (
-        err?.message &&
-        err.message !== "Ocurrió un error inesperado."
-      ) {
-        showAlert("No fue posible validar", err.message);
-      } else {
-        showAlert(
-          "Error de conexión",
-          "No fue posible comunicarse con el servidor.",
-        );
-      }
-    } finally {
-      setIsLoading(false);
-    }
+    await selectPatientById(patientId.trim());
   };
 
   const handleViewMedicalRecord = async () => {
@@ -352,15 +397,17 @@ export function useNewPrescriptionAdmin({
   };
 
   const handleCreatePrescriptions = async () => {
-    if (!isPatientValidated || !patient) {
+    const targetId = patient?.id || patientId.trim();
+
+    if (!isPatientValidated || !targetId) {
       showAlert(
-        "Validación requerida",
-        "Primero debes validar el ID del paciente.",
+        "Paciente requerido",
+        "Selecciona un paciente de la lista antes de continuar.",
       );
       return;
     }
 
-    if (!patient.hasMedicalRecord) {
+    if (!patient?.hasMedicalRecord) {
       showAlert(
         "Expediente requerido",
         "El paciente necesita contar con un expediente médico antes de recibir ejercicios.",
@@ -417,7 +464,7 @@ export function useNewPrescriptionAdmin({
       } else {
         for (const exercise of selectedExercises) {
           await prescriptionsRepository.createPrescription({
-            patientId: patient.id,
+            patientId: targetId,
             exerciseName: exercise.exerciseName,
             description: exercise.description || exercise.exerciseName,
             frequency: exercise.frequency.trim(),
@@ -464,6 +511,12 @@ export function useNewPrescriptionAdmin({
     patientId,
     patient,
     isPatientValidated,
+    patientsList,
+    loadingPatients,
+    showPatientPicker,
+    setShowPatientPicker,
+    openPatientPicker,
+    selectPatientById,
     selectedExercises,
     catalogLoading,
     catalogError,
