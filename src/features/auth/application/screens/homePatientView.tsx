@@ -68,7 +68,7 @@ const PHYSIO_SERVICES: PhysioServiceItem[] = [
     cost: "$480.00 MXN",
     backgroundImage: DEFAULT_SERVICE_IMAGE, // Boceto: imagen alusiva a terapia manual
   },
-  {
+  { 
     id: "srv-4",
     title: "Electroterapia y Ultrasonido Terapéutico",
     description:
