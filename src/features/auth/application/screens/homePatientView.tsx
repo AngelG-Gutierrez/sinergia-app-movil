@@ -8,7 +8,6 @@ import {
   CalendarClock,
   Dumbbell,
   Stethoscope,
-  X,
 } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import {
@@ -367,7 +366,6 @@ export function HomePatientScreen() {
         </View>
       </ScrollView>
 
-      {/* Modal de detalle del servicio */}
       <Modal
         visible={!!selectedService}
         transparent
@@ -379,13 +377,6 @@ export function HomePatientScreen() {
           <View style={styles.modalCard}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>{selectedService?.title}</Text>
-              <TouchableOpacity
-                style={styles.modalCloseBtn}
-                activeOpacity={0.7}
-                onPress={() => setSelectedService(null)}
-              >
-                <X color="#374151" size={20} />
-              </TouchableOpacity>
             </View>
 
             <Text style={styles.modalLabel}>Descripción</Text>
@@ -760,15 +751,10 @@ modalOverlay: {
     borderRadius: 20,
     padding: 20,
   },
-  modalHeader: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    justifyContent: "space-between",
-    gap: 12,
+modalHeader: {
     marginBottom: 14,
   },
   modalTitle: {
-    flex: 1,
     fontSize: 18,
     fontWeight: "bold",
     color: "#111827",
